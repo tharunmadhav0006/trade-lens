@@ -1,14 +1,14 @@
-# TradeLedger — Personal F&O Trading Intelligence
+# Trade Lens — Personal F&O Trading Intelligence
 
-[![Download iOS IPA](https://img.shields.io/badge/Download_iOS-.IPA_(v1.0.0)-0D1F1B?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/tharunmadhav0006/tradeledger/releases/download/v1.0.0/TradeLedger.ipa)
-[![Download Android APK](https://img.shields.io/badge/Download_Android-.APK_(v1.0.0)-00B386?style=for-the-badge&logo=android&logoColor=white)](https://github.com/tharunmadhav0006/tradeledger/releases/download/v1.0.0/TradeLedger-Android.apk)
-[![All Releases](https://img.shields.io/badge/GitHub_Releases-v1.0.0-181717?style=for-the-badge&logo=github)](https://github.com/tharunmadhav0006/tradeledger/releases/tag/v1.0.0)
+[![Download iOS IPA](https://img.shields.io/badge/Download_iOS-.IPA_(v1.0.0)-0D1F1B?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/tharunmadhav0006/trade-lens/releases/download/v1.0.0/TradeLedger.ipa)
+[![Download Android APK](https://img.shields.io/badge/Download_Android-.APK_(v1.0.0)-00B386?style=for-the-badge&logo=android&logoColor=white)](https://github.com/tharunmadhav0006/trade-lens/releases/download/v1.0.0/TradeLedger-Android.apk)
+[![All Releases](https://img.shields.io/badge/GitHub_Releases-v1.0.0-181717?style=for-the-badge&logo=github)](https://github.com/tharunmadhav0006/trade-lens/releases/tag/v1.0.0)
 
 > **Install notes:**
 > - **Android:** Click **Download Android .APK** → tap the file to install directly.
-> - **iOS (iPhone):** Click **Download iOS .IPA** to download `TradeLedger.ipa`, then install with **Sideloadly** or **AltStore** *(Apple does not allow direct 1-tap Safari installs of unsigned `.ipa` files without App Store / TestFlight / paid developer signing)*. See [`docs/IOS_GUIDE.md`](./docs/IOS_GUIDE.md).
+> - **iOS (iPhone):** Click **Download iOS .IPA** to download the `.ipa`, then install with **Sideloadly** or **AltStore** *(Apple does not allow direct 1-tap Safari installs of unsigned `.ipa` files without App Store / TestFlight / paid developer signing)*. See [`docs/IOS_GUIDE.md`](./docs/IOS_GUIDE.md).
 
-A local-first, privacy-focused personal financial management and trading analytics application designed for Indian F&O traders using **Groww** (and any broker via generic CSV/Excel import).
+A standalone, phone-first, privacy-focused personal financial management and trading analytics app (**Trade Lens**) designed for Indian F&O traders using **Groww** (and any broker via generic CSV/Excel import).
 
 > **Status**: MVP functional with generic CSV/XLSX import, manual column mapping, duplicate prevention, exact `decimal.js` FIFO trade matching, charges analysis, capital ledger, trading calendar, open positions, advanced analytics, trading journal, risk monitoring, local AI analyst, reports/exports, and settings.
 >
