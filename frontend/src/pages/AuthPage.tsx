@@ -150,17 +150,17 @@ export function AuthPage() {
     <div className="relative min-h-[100dvh] w-full overflow-y-auto bg-canvas">
       <TradingBackground />
 
-      {/* Top-anchored on mobile so opening the keyboard NEVER pushes fields off-screen */}
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-start px-4 pb-10 pt-8 sm:justify-center sm:py-10">
+      {/* Fixed top-anchored layout — stays completely still above the keyboard */}
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-start px-4 pb-8 pt-6 sm:justify-center sm:py-10">
         {/* Brand Header */}
-        <div className="mb-6 flex flex-col items-center text-center">
+        <div className="mb-4 flex flex-col items-center text-center">
           <img
             src="/icon-192.png"
             alt="TradeLedger"
-            className="h-14 w-14 rounded-2xl border border-line bg-[#0D1F1B] object-cover shadow-lg"
+            className="h-12 w-12 rounded-2xl border border-line bg-[#0D1F1B] object-cover shadow-lg"
           />
-          <h1 className="mt-3 text-xl font-bold tracking-tight text-ink">TradeLedger</h1>
-          <p className="mt-0.5 text-xs text-ink-muted">Simple F&amp;O profit, loss &amp; charges tracker</p>
+          <h1 className="mt-2.5 text-lg font-bold tracking-tight text-ink">TradeLedger</h1>
+          <p className="mt-0.5 text-[11px] text-ink-muted">Simple F&amp;O profit, loss &amp; charges tracker</p>
         </div>
 
         {/* Clean Glass-subtle Card */}
