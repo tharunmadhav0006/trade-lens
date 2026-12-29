@@ -1,0 +1,39 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+dist/
+build/
+
+# Local databases & uploaded private financial reports (NEVER COMMIT!)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+backend/data/
+uploads/
+private_reports/
+
+# Prevent accidental commit of personal broker reports outside synthetic fixtures
+*.xlsx
+*.xls
+*.pdf
+!sample_data/synthetic/*
+
+# Android / iOS generated build outputs & local machine paths
+frontend/android/local.properties
+frontend/android/app/build/
+frontend/android/.gradle/
+frontend/ios/App/build/
+frontend/ios/App/CapApp-SPM/symlinks/
+*.ipa
+*.apk
+
+# Logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

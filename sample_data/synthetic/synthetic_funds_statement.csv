@@ -1,0 +1,5 @@
+tx_date,tx_type,amount,direction,description,reference_id
+2026-12-01,initial,150000.00,IN,Synthetic initial trading capital,SYN-CAP-001
+2026-12-10,deposit,25000.00,IN,Synthetic additional margin deposit,SYN-CAP-002
+2026-12-20,withdrawal,10000.00,OUT,Synthetic profit withdrawal,SYN-CAP-003
+
