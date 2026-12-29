@@ -252,8 +252,23 @@ export async function handleLocalApiRequest<T = any>(rawPath: string, options: R
     const errors: Array<{ rowNumber: number; message: string; raw: Record<string, unknown> }> = [];
     const occCounter = new Map<string, number>();
 
+    const clearOldUserDataIfReplacing = () => {
+      if (body?.replaceAll !== true) return;
+      db.contracts = db.contracts.filter((x) => x.user_id !== userId);
+      db.import_batches = db.import_batches.filter((x) => x.user_id !== userId || x.id === batchId);
+      db.source_records = db.source_records.filter((x) => x.user_id !== userId);
+      db.trade_executions = db.trade_executions.filter((x) => x.user_id !== userId);
+      db.matched_trade_lots = db.matched_trade_lots.filter((x) => x.user_id !== userId);
+      db.charges = db.charges.filter((x) => x.user_id !== userId);
+      db.capital_transactions = db.capital_transactions.filter((x) => x.user_id !== userId);
+      db.daily_performance = db.daily_performance.filter((x) => x.user_id !== userId);
+      db.reconciliation_records = db.reconciliation_records.filter((x) => x.user_id !== userId);
+      db.account_snapshots = [];
+    };
+
     if (batch.adapter_name === 'groww_fno_pnl_xlsx' || batch.adapter_name === 'groww_stocks_pnl_xlsx') {
       const groww = tryParseGrowwPairedFromMatrix(matrix)!;
+      clearOldUserDataIfReplacing();
       for (const t of groww.trades) {
         const key = `GROWW_PAIRED|${t.segment}|${t.tradingSymbol.toUpperCase()}|${t.quantity}|${t.buyDate}|${t.buyPrice}|${t.sellDate}|${t.sellPrice}`;
         const occ = (occCounter.get(key) || 0) + 1;
@@ -312,6 +327,7 @@ export async function handleLocalApiRequest<T = any>(rawPath: string, options: R
     const { required } = getRequiredFields(rt);
     const missing = required.filter((f) => !map[f]);
     if (missing.length > 0 && rt !== 'charges_statement') throw new LocalApiError(`Missing required column mappings: ${missing.join(', ')}`);
+    clearOldUserDataIfReplacing();
 
     for (let i = 0; i < parsed.rows.length; i++) {
       const row = parsed.rows[i];

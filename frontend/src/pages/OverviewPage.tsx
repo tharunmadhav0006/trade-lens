@@ -71,41 +71,41 @@ export function OverviewPage() {
   const lineColor = isNetPositive ? '#00D09C' : '#FF6B4A';
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto w-full max-w-4xl space-y-4 sm:space-y-5">
       {/* 1. Clean Groww-style Hero Portfolio Card */}
-      <Card className="overflow-hidden rounded-xl border border-line bg-surface p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div>
+      <Card className="overflow-hidden rounded-xl border border-line bg-surface p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
+          <div className="min-w-0 flex-1">
             <div className="text-xs font-medium text-ink-muted">Net Realised P&amp;L</div>
-            <div className={`num mt-1.5 text-3xl sm:text-4xl font-bold tracking-tight ${pnlColorClass(p.netRealisedPnl)}`}>
+            <div className={`num mt-1 sm:mt-1.5 text-2xl min-[380px]:text-3xl sm:text-4xl font-bold tracking-tight break-words ${pnlColorClass(p.netRealisedPnl)}`}>
               {formatINR(p.netRealisedPnl, true)}
             </div>
-            <div className="mt-1 text-[11px] text-ink-muted">
+            <div className="mt-1 text-[10px] sm:text-[11px] text-ink-muted leading-snug">
               After deducting all brokerage, taxes &amp; charges
             </div>
           </div>
-          <Button variant="secondary" size="sm" onClick={() => navigate('/import')} className="rounded-lg">
+          <Button variant="secondary" size="sm" onClick={() => navigate('/import')} className="rounded-lg shrink-0">
             <Upload className="h-3.5 w-3.5" /> Import
           </Button>
         </div>
 
         {/* Clean 3-stat strip */}
-        <div className="mt-5 grid grid-cols-3 gap-4 border-t border-line pt-4">
-          <div>
-            <div className="text-[11px] text-ink-muted">Gross P&amp;L</div>
-            <div className={`num mt-0.5 text-sm sm:text-base font-semibold ${pnlColorClass(p.grossRealisedPnl)}`}>
+        <div className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-4 border-t border-line pt-3.5 sm:pt-4">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] text-ink-muted">Gross P&amp;L</div>
+            <div className={`num mt-0.5 text-xs min-[380px]:text-sm sm:text-base font-semibold truncate ${pnlColorClass(p.grossRealisedPnl)}`}>
               {formatINR(p.grossRealisedPnl, true)}
             </div>
           </div>
-          <div>
-            <div className="text-[11px] text-ink-muted">Charges</div>
-            <div className="num mt-0.5 text-sm sm:text-base font-semibold text-loss">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] text-ink-muted">Charges</div>
+            <div className="num mt-0.5 text-xs min-[380px]:text-sm sm:text-base font-semibold text-loss truncate">
               {formatINR(p.totalCharges)}
             </div>
           </div>
-          <div>
-            <div className="text-[11px] text-ink-muted">Trades</div>
-            <div className="num mt-0.5 text-sm sm:text-base font-semibold text-ink">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] text-ink-muted">Trades</div>
+            <div className="num mt-0.5 text-xs min-[380px]:text-sm sm:text-base font-semibold text-ink">
               {p.totalCompletedTrades}
             </div>
           </div>
@@ -113,16 +113,16 @@ export function OverviewPage() {
       </Card>
 
       {/* 2. Only 2 clean boxes: Win Rate & Loss Rate */}
-      <div className="grid grid-cols-2 gap-3.5">
-        <Card className="rounded-xl p-4 sm:p-5">
-          <div className="text-xs font-medium text-ink-muted">Win Rate</div>
-          <div className="num mt-1.5 text-2xl font-bold text-profit">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+        <Card className="min-w-0 rounded-xl p-3.5 sm:p-5">
+          <div className="text-[11px] sm:text-xs font-medium text-ink-muted">Win Rate</div>
+          <div className="num mt-1 sm:mt-1.5 text-xl sm:text-2xl font-bold text-profit">
             {p.winRate === null ? '—' : formatPct(p.winRate)}
           </div>
-          <div className="mt-1 text-[11px] text-ink-muted">
+          <div className="mt-1 text-[10px] sm:text-[11px] text-ink-muted">
             {p.winningTrades} of {p.totalCompletedTrades} trades
           </div>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
+          <div className="mt-2.5 sm:mt-3 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
             <div
               className="h-full rounded-full bg-profit transition-all"
               style={{ width: `${Math.min(100, Math.max(0, p.winRate || 0))}%` }}
@@ -130,15 +130,15 @@ export function OverviewPage() {
           </div>
         </Card>
 
-        <Card className="rounded-xl p-4 sm:p-5">
-          <div className="text-xs font-medium text-ink-muted">Loss Rate</div>
-          <div className="num mt-1.5 text-2xl font-bold text-loss">
+        <Card className="min-w-0 rounded-xl p-3.5 sm:p-5">
+          <div className="text-[11px] sm:text-xs font-medium text-ink-muted">Loss Rate</div>
+          <div className="num mt-1 sm:mt-1.5 text-xl sm:text-2xl font-bold text-loss">
             {p.lossRate === null ? '—' : formatPct(p.lossRate)}
           </div>
-          <div className="mt-1 text-[11px] text-ink-muted">
+          <div className="mt-1 text-[10px] sm:text-[11px] text-ink-muted">
             {p.losingTrades} of {p.totalCompletedTrades} trades
           </div>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
+          <div className="mt-2.5 sm:mt-3 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
             <div
               className="h-full rounded-full bg-loss transition-all"
               style={{ width: `${Math.min(100, Math.max(0, p.lossRate || 0))}%` }}
@@ -150,9 +150,9 @@ export function OverviewPage() {
       {/* 3. Groww-clean P&L Curve */}
       <Card className="rounded-xl">
         <CardHeader title="Net P&L Trend" subtitle="Cumulative after charges" className="border-b-0 pb-0" />
-        <div className="h-[220px] px-2 pb-4 pt-2">
+        <div className="h-[190px] sm:h-[220px] px-1.5 pb-3 pt-2 sm:px-2 sm:pb-4">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={c.cumulativeSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
+            <AreaChart data={c.cumulativeSeries} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="pnlFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor={lineColor} stopOpacity={0.22} />
@@ -166,14 +166,14 @@ export function OverviewPage() {
                 tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
                 tickLine={false}
                 axisLine={false}
-                minTickGap={26}
+                minTickGap={24}
               />
               <YAxis
                 tickFormatter={formatCompactINR}
                 tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
                 tickLine={false}
                 axisLine={false}
-                width={52}
+                width={44}
               />
               <ReferenceLine y={0} stroke="var(--border)" strokeDasharray="3 3" />
               <Tooltip content={<SimpleTooltip />} />
@@ -194,9 +194,9 @@ export function OverviewPage() {
       {/* 4. Clean Daily P&L Bar Chart */}
       <Card className="rounded-xl">
         <CardHeader title="Daily P&L" subtitle="Profit & loss per day" className="border-b-0 pb-0" />
-        <div className="h-[200px] px-2 pb-4 pt-2">
+        <div className="h-[180px] sm:h-[200px] px-1.5 pb-3 pt-2 sm:px-2 sm:pb-4">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={c.cumulativeSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
+            <BarChart data={c.cumulativeSeries} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis
                 dataKey="date"
@@ -204,14 +204,14 @@ export function OverviewPage() {
                 tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
                 tickLine={false}
                 axisLine={false}
-                minTickGap={26}
+                minTickGap={24}
               />
               <YAxis
                 tickFormatter={formatCompactINR}
                 tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
                 tickLine={false}
                 axisLine={false}
-                width={52}
+                width={44}
               />
               <ReferenceLine y={0} stroke="var(--border)" />
               <Tooltip content={<SimpleTooltip />} />
@@ -226,20 +226,20 @@ export function OverviewPage() {
       </Card>
 
       {/* 5. Quick Links Row (Groww-style clean shortcuts) */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <button
           onClick={() => navigate('/calendar')}
-          className="flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-3.5 text-left text-xs font-medium text-ink hover:bg-subtle transition-colors"
+          className="flex min-h-[48px] min-w-0 items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 py-3.5 sm:px-4 text-left text-xs sm:text-sm font-medium text-ink hover:bg-subtle transition-colors"
         >
-          <span>Trading Calendar</span>
-          <ChevronRight className="h-4 w-4 text-ink-muted" />
+          <span className="truncate">Trading Calendar</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" />
         </button>
         <button
           onClick={() => navigate('/charges')}
-          className="flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-3.5 text-left text-xs font-medium text-ink hover:bg-subtle transition-colors"
+          className="flex min-h-[48px] min-w-0 items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 py-3.5 sm:px-4 text-left text-xs sm:text-sm font-medium text-ink hover:bg-subtle transition-colors"
         >
-          <span>Charges Breakdown</span>
-          <ChevronRight className="h-4 w-4 text-ink-muted" />
+          <span className="truncate">Charges Breakdown</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" />
         </button>
       </div>
 

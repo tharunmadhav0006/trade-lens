@@ -50,12 +50,12 @@ export function TradesPage() {
 
   return (
     <div className="space-y-4">
-      <Card className="p-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="relative lg:col-span-2">
+      <Card className="p-3 sm:p-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-6">
+          <div className="relative col-span-2">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-ink-muted" />
             <Input
-              placeholder="Search symbol, order ID, trade ID..."
+              placeholder="Search symbol..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               className="pl-9"
@@ -77,8 +77,8 @@ export function TradesPage() {
             <option value="PE">PE</option>
             <option value="FUT">FUT</option>
           </Select>
-          <div className="flex gap-2">
-            <Select value={direction} onChange={(e) => { setDirection(e.target.value); setPage(1); }}>
+          <div className="flex min-w-0 gap-1.5 sm:gap-2">
+            <Select className="min-w-0 flex-1" value={direction} onChange={(e) => { setDirection(e.target.value); setPage(1); }}>
               <option value="ALL">Long &amp; Short</option>
               <option value="LONG">Long</option>
               <option value="SHORT">Short</option>
@@ -86,8 +86,10 @@ export function TradesPage() {
             <Button
               variant="secondary"
               size="sm"
+              className="shrink-0"
               onClick={() => downloadExport(`/exports/trades${dateQ}&format=csv`, 'tradeledger_trades.csv')}
               title="Export CSV"
+              aria-label="Export CSV"
             >
               <Download className="h-4 w-4" />
             </Button>
@@ -96,7 +98,40 @@ export function TradesPage() {
       </Card>
 
       <Card>
-        <div className="overflow-x-auto">
+        {/* Mobile-friendly card list — zero sideways scrolling needed on any phone */}
+        <div className="divide-y divide-line sm:hidden">
+          {isLoading && (
+            <div className="px-4 py-8 text-center text-xs text-ink-muted">Loading trades...</div>
+          )}
+          {!isLoading && (!data?.trades || data.trades.length === 0) && (
+            <div className="px-4 py-8 text-center text-xs text-ink-muted">No matched trades match the current filters.</div>
+          )}
+          {data?.trades?.map((t: any) => (
+            <button
+              key={`m-${t.id}`}
+              type="button"
+              onClick={() => setSelectedTrade(t)}
+              className="flex w-full items-center justify-between gap-2.5 px-3.5 py-3 text-left text-xs hover:bg-subtle/40 active:bg-subtle/60"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-medium text-ink">{t.trading_symbol}</div>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-ink-muted">
+                  <span>{formatDateShort(t.exit_date)}</span>
+                  <span>·</span>
+                  <Badge tone={t.direction === 'LONG' ? 'accent' : 'neutral'} className="px-1 py-0 text-[9px]">{t.direction}</Badge>
+                  <span>Qty {formatQty(t.quantity)}</span>
+                </div>
+              </div>
+              <div className="shrink-0 text-right">
+                <div className={`num text-sm font-semibold ${pnlColorClass(t.net_pnl)}`}>{formatINR(t.net_pnl, true)}</div>
+                <div className="num text-[10px] text-ink-muted">Chg {formatINR(t.allocated_charges)}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Tablet & Desktop full table */}
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-line bg-subtle/60 text-ink-secondary">
               <tr>
@@ -153,9 +188,9 @@ export function TradesPage() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-line px-4 py-3 text-xs text-ink-secondary">
+        <div className="flex flex-col gap-2 border-t border-line px-3.5 py-3 text-xs text-ink-secondary sm:flex-row sm:items-center sm:justify-between sm:px-4">
           <span>Showing {data?.trades?.length || 0} of {data?.total || 0} matched lots</span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2 sm:justify-end">
             <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
               <ChevronLeft className="h-3.5 w-3.5" />
             </Button>

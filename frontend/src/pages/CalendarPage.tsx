@@ -43,17 +43,17 @@ export function CalendarPage() {
   const sum = data?.summary || { grossPnl: 0, totalCharges: 0, netPnl: 0, winDays: 0, lossDays: 0, breakevenDays: 0 };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="mx-auto w-full max-w-4xl space-y-3.5 sm:space-y-4">
       {/* Clean Monthly Summary Card */}
-      <Card className="rounded-xl p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="text-xs font-medium text-ink-muted">{monthLabel} · Net P&amp;L</div>
-            <div className={`num mt-1 text-2xl sm:text-3xl font-bold tracking-tight ${pnlColorClass(sum.netPnl)}`}>
+      <Card className="rounded-xl p-3.5 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] sm:text-xs font-medium text-ink-muted">{monthLabel} · Net P&amp;L</div>
+            <div className={`num mt-1 text-xl min-[380px]:text-2xl sm:text-3xl font-bold tracking-tight break-words ${pnlColorClass(sum.netPnl)}`}>
               {formatINR(sum.netPnl, true)}
             </div>
           </div>
-          <div className="flex items-center gap-1.5 rounded-lg border border-line bg-canvas p-1">
+          <div className="flex shrink-0 items-center gap-1 rounded-lg border border-line bg-canvas p-1">
             <Button variant="ghost" size="sm" onClick={() => shiftMonth(-1)} aria-label="Previous month" className="h-7 w-7 p-0">
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -63,17 +63,17 @@ export function CalendarPage() {
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-3 text-xs">
-          <div>
-            <div className="text-[11px] text-ink-muted">Charges</div>
-            <div className="num mt-0.5 font-semibold text-loss">{formatINR(sum.totalCharges)}</div>
+        <div className="mt-3.5 sm:mt-4 grid grid-cols-3 gap-2 sm:gap-3 border-t border-line pt-3 text-xs">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] text-ink-muted">Charges</div>
+            <div className="num mt-0.5 truncate font-semibold text-loss">{formatINR(sum.totalCharges)}</div>
           </div>
-          <div>
-            <div className="text-[11px] text-ink-muted">Green Days</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] text-ink-muted">Green Days</div>
             <div className="num mt-0.5 font-semibold text-profit">{sum.winDays}</div>
           </div>
-          <div>
-            <div className="text-[11px] text-ink-muted">Red Days</div>
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] text-ink-muted">Red Days</div>
             <div className="num mt-0.5 font-semibold text-loss">{sum.lossDays}</div>
           </div>
         </div>
@@ -81,32 +81,32 @@ export function CalendarPage() {
 
       {/* Symmetrical, Mobile-Perfect Calendar Grid */}
       <Card className="rounded-xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-line px-3 py-2.5 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2.5 sm:px-4">
           <span className="text-sm font-semibold text-ink">{monthLabel}</span>
           <input
             type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
             aria-label="Select month"
-            className="rounded-md border border-line bg-canvas px-2 py-1 text-xs text-ink focus:border-accent focus:outline-none"
+            className="max-w-full rounded-md border border-line bg-canvas px-2 py-1 text-xs text-ink focus:border-accent focus:outline-none"
           />
         </div>
 
-        <div className="p-2 sm:p-4">
+        <div className="p-1.5 sm:p-4">
           {/* Day Headers — strict equal 7 columns */}
-          <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-1.5 text-center">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-1 sm:mb-1.5 text-center">
             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((short, idx) => (
-              <div key={idx} className="text-[11px] font-semibold text-ink-muted py-1">
+              <div key={idx} className="text-[10px] sm:text-[11px] font-semibold text-ink-muted py-1">
                 <span className="sm:hidden">{short}</span>
                 <span className="hidden sm:inline">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][idx]}</span>
               </div>
             ))}
           </div>
 
-          {/* Calendar Cells — strict fixed height & centered alignment */}
+          {/* Calendar Cells — fluid height adapts to 320px through 430px+ phones */}
           <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {Array.from({ length: firstDow }).map((_, i) => (
-              <div key={`pad-${i}`} className="h-[58px] sm:h-[82px]" />
+              <div key={`pad-${i}`} className="h-[52px] min-[380px]:h-[60px] sm:h-[82px]" />
             ))}
             {Array.from({ length: daysInMonth }).map((_, idx) => {
               const day = idx + 1;
@@ -126,14 +126,14 @@ export function CalendarPage() {
                   key={dateStr}
                   type="button"
                   onClick={() => setActiveDate(dateStr)}
-                  className={`flex h-[58px] sm:h-[82px] w-full min-w-0 flex-col items-center justify-center rounded-lg border px-0.5 py-1 transition-colors hover:opacity-90 active:scale-[0.98] ${cls}`}
+                  className={`flex h-[52px] min-[380px]:h-[60px] sm:h-[82px] w-full min-w-0 flex-col items-center justify-center rounded-md sm:rounded-lg border px-0.5 py-1 transition-colors hover:opacity-90 active:scale-[0.98] ${cls}`}
                 >
-                  <span className={`num text-[11px] sm:text-xs font-semibold leading-none ${info ? 'text-ink' : 'text-ink-muted'}`}>
+                  <span className={`num text-[10px] min-[380px]:text-[11px] sm:text-xs font-semibold leading-none ${info ? 'text-ink' : 'text-ink-muted'}`}>
                     {day}
                   </span>
                   {info && net !== null ? (
                     <>
-                      <span className={`num mt-1 w-full truncate text-center text-[9.5px] sm:text-xs font-bold leading-tight ${pnlColorClass(net)}`}>
+                      <span className={`num mt-0.5 sm:mt-1 w-full truncate text-center text-[8.5px] min-[380px]:text-[9.5px] sm:text-xs font-bold leading-tight ${pnlColorClass(net)}`}>
                         {compactCellPnl(net)}
                       </span>
                       <span className="hidden sm:block mt-0.5 text-[10px] text-ink-muted leading-none">
@@ -141,7 +141,7 @@ export function CalendarPage() {
                       </span>
                     </>
                   ) : (
-                    <span className="mt-1 text-[9px] leading-none opacity-0">.</span>
+                    <span className="mt-0.5 text-[8.5px] leading-none opacity-0">.</span>
                   )}
                 </button>
               );

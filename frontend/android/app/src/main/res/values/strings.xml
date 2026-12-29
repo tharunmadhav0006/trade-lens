@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">TradeLedger</string>
-    <string name="title_activity_main">TradeLedger</string>
+    <string name="app_name">TradeLens</string>
+    <string name="title_activity_main">TradeLens</string>
     <string name="package_name">in.tradeledger.app</string>
     <string name="custom_url_scheme">in.tradeledger.app</string>
 </resources>

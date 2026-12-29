@@ -1,4 +1,4 @@
-name: Build iOS IPA (TradeLedger)
+name: Build iOS IPA (TradeLens)
 
 on:
   workflow_dispatch:
@@ -48,10 +48,10 @@ jobs:
         run: |
           if [ -n "$IOS_CERT_P12_BASE64" ] && [ -n "$IOS_CERT_PASSWORD" ] && [ -n "$IOS_MOBILEPROVISION_BASE64" ]; then
             echo "signed=true" >> "$GITHUB_OUTPUT"
-            echo "Apple signing secrets detected — building SIGNED TradeLedger.ipa with embedded.mobileprovision."
+            echo "Apple signing secrets detected — building SIGNED TradeLens.ipa with embedded.mobileprovision."
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No Apple signing secrets set (IOS_CERT_P12_BASE64, IOS_CERT_PASSWORD, IOS_MOBILEPROVISION_BASE64). Building UNSIGNED TradeLedger.ipa for Sideloadly / AltStore."
+            echo "::notice::No Apple signing secrets set (IOS_CERT_P12_BASE64, IOS_CERT_PASSWORD, IOS_MOBILEPROVISION_BASE64). Building UNSIGNED TradeLens.ipa for Sideloadly / AltStore."
           fi
 
       - name: Import Apple certificate & provisioning profile
@@ -93,18 +93,18 @@ jobs:
             -scheme App \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath "$PWD/build/TradeLedger.xcarchive" \
+            -archivePath "$PWD/build/TradeLens.xcarchive" \
             CODE_SIGN_STYLE=Manual \
             DEVELOPMENT_TEAM="$PP_TEAM" \
             PROVISIONING_PROFILE="$PP_UUID" \
             clean archive
 
           mkdir -p "$PWD/build/Payload"
-          cp -r "$PWD/build/TradeLedger.xcarchive/Products/Applications/App.app" "$PWD/build/Payload/"
+          cp -r "$PWD/build/TradeLens.xcarchive/Products/Applications/App.app" "$PWD/build/Payload/"
           cp "$RUNNER_TEMP/embedded.mobileprovision" "$PWD/build/Payload/App.app/embedded.mobileprovision"
           cd "$PWD/build"
-          zip -qry TradeLedger.ipa Payload
-          ls -lh TradeLedger.ipa
+          zip -qry TradeLens.ipa Payload
+          ls -lh TradeLens.ipa
 
       - name: Build UNSIGNED iOS Release archive & package IPA
         if: steps.check_sign.outputs.signed != 'true'
@@ -115,22 +115,22 @@ jobs:
             -scheme App \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath "$PWD/build/TradeLedger.xcarchive" \
+            -archivePath "$PWD/build/TradeLens.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             clean archive
 
           mkdir -p "$PWD/build/Payload"
-          cp -r "$PWD/build/TradeLedger.xcarchive/Products/Applications/App.app" "$PWD/build/Payload/"
+          cp -r "$PWD/build/TradeLens.xcarchive/Products/Applications/App.app" "$PWD/build/Payload/"
           cd "$PWD/build"
-          zip -qry TradeLedger.ipa Payload
-          ls -lh TradeLedger.ipa
+          zip -qry TradeLens.ipa Payload
+          ls -lh TradeLens.ipa
 
-      - name: Upload TradeLedger.ipa artifact
+      - name: Upload TradeLens.ipa artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TradeLedger-iOS-IPA
-          path: frontend/ios/App/build/TradeLedger.ipa
+          name: TradeLens-iOS-IPA
+          path: frontend/ios/App/build/TradeLens.ipa
           if-no-files-found: error
           retention-days: 30

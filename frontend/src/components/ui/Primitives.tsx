@@ -32,12 +32,12 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={cn('flex items-start justify-between gap-3 border-b border-line px-4 py-3', className)}>
-      <div>
+    <div className={cn('flex flex-wrap items-start justify-between gap-2 sm:gap-3 border-b border-line px-3.5 py-2.5 sm:px-4 sm:py-3', className)}>
+      <div className="min-w-0 flex-1">
         <h3 className="text-sm font-semibold text-ink">{title}</h3>
-        {subtitle && <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p>}
+        {subtitle && <p className="mt-0.5 text-[11px] sm:text-xs text-ink-muted leading-snug">{subtitle}</p>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="shrink-0 max-w-full">{action}</div>}
     </div>
   );
 }
@@ -58,9 +58,9 @@ export function Button({
     danger: 'bg-loss text-white hover:opacity-90 border border-transparent',
   };
   const sizes = {
-    sm: 'px-2.5 py-1.5 text-xs',
-    md: 'px-3.5 py-2 text-sm',
-    lg: 'px-4 py-2.5 text-sm',
+    sm: 'px-3 py-2 text-xs sm:text-[13px]',
+    md: 'px-4 py-2.5 text-sm',
+    lg: 'px-5 py-3 text-sm font-semibold',
   };
   return (
     <button
@@ -79,7 +79,7 @@ export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInp
   return (
     <input
       className={cn(
-        'w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent',
+        'w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent',
         className
       )}
       {...props}
@@ -91,7 +91,7 @@ export function Select({ className, children, ...props }: React.SelectHTMLAttrib
   return (
     <select
       className={cn(
-        'w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent',
+        'w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent',
         className
       )}
       {...props}
@@ -105,7 +105,7 @@ export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<H
   return (
     <textarea
       className={cn(
-        'w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent',
+        'w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent',
         className
       )}
       {...props}
@@ -164,13 +164,13 @@ export function StatCard({
 }) {
   const color = tone === 'profit' ? 'text-profit' : tone === 'loss' ? 'text-loss' : 'text-ink';
   return (
-    <Card className="p-4">
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-medium text-ink-secondary">{label}</span>
+    <Card className="min-w-0 p-3 sm:p-4">
+      <div className="flex flex-wrap items-start justify-between gap-1.5">
+        <span className="text-[11px] sm:text-xs font-medium text-ink-secondary leading-tight">{label}</span>
         {badge}
       </div>
-      <div className={cn('num mt-2 text-xl font-semibold tracking-tight', color)}>{value}</div>
-      {sub && <p className="mt-1 text-[11px] text-ink-muted leading-snug">{sub}</p>}
+      <div className={cn('num mt-1.5 sm:mt-2 text-base min-[380px]:text-lg sm:text-xl font-semibold tracking-tight break-words', color)}>{value}</div>
+      {sub && <p className="mt-1 text-[10px] sm:text-[11px] text-ink-muted leading-snug">{sub}</p>}
     </Card>
   );
 }
@@ -226,22 +226,22 @@ export function Modal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 backdrop-blur-[1px]" onClick={onClose}>
       <div
-        className={cn('max-h-[90vh] w-full overflow-hidden rounded-lg border border-line bg-surface shadow-xl flex flex-col', maxWidth)}
+        className={cn('max-h-[90dvh] w-full overflow-hidden rounded-xl border border-line bg-surface shadow-xl flex flex-col', maxWidth)}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <h3 className="text-sm font-semibold text-ink">{title}</h3>
+        <div className="flex items-center justify-between gap-2 border-b border-line px-3.5 py-2.5 sm:px-4 sm:py-3">
+          <h3 className="min-w-0 truncate text-sm font-semibold text-ink">{title}</h3>
           <button
             onClick={onClose}
-            className="rounded p-1 text-ink-muted hover:bg-subtle hover:text-ink"
+            className="shrink-0 rounded p-1 text-ink-muted hover:bg-subtle hover:text-ink"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="overflow-y-auto p-4">{children}</div>
+        <div className="overflow-y-auto p-3.5 sm:p-4">{children}</div>
       </div>
     </div>
   );

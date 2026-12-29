@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Upload, FileSpreadsheet, AlertTriangle, CheckCircle2, Trash2, ArrowRight,
+  Upload, FileSpreadsheet, AlertTriangle, CheckCircle2, Trash2, ArrowRight, RefreshCw,
 } from 'lucide-react';
 import { apiRequest } from '@/services/api';
 import { useApp } from '@/contexts/AppContext';
@@ -25,6 +25,8 @@ export function ImportPage() {
   const { refreshAuth, setDateFilter } = useApp();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const clearedBanner = searchParams.get('cleared') === '1';
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [dragActive, setDragActive] = useState(false);
@@ -40,9 +42,16 @@ export function ImportPage() {
     queryFn: () => apiRequest('/imports/history'),
   });
 
+  const committedBatches = (historyData?.batches || []).filter((b: any) => b.status === 'committed');
+  const hasExistingFiles = committedBatches.length > 0;
+
   const handleFile = useCallback(async (file: File) => {
     setError(null);
     setCommitResult(null);
+    if (searchParams.get('cleared') === '1') {
+      searchParams.delete('cleared');
+      setSearchParams(searchParams, { replace: true });
+    }
     setUploading(true);
     try {
       const fd = new FormData();
@@ -56,7 +65,7 @@ export function ImportPage() {
     } finally {
       setUploading(false);
     }
-  }, []);
+  }, [searchParams, setSearchParams]);
 
   // Automatically pick up files opened directly from Groww / Files app!
   useEffect(() => {
@@ -84,6 +93,7 @@ export function ImportPage() {
         body: JSON.stringify({
           reportType: preview.reportType,
           columnMapping,
+          replaceAll: true,
         }),
       });
       setCommitResult(res);
@@ -113,11 +123,21 @@ export function ImportPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
+      {clearedBanner && !preview && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-xs text-ink">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+          <div>
+            <div className="font-semibold text-accent">All previous data cleared</div>
+            <div className="mt-0.5 text-ink-secondary">Upload a new Groww report below to start fresh with zero mismatched data.</div>
+          </div>
+        </div>
+      )}
+
       {/* Simple 1-tap Upload Card */}
       <Card className="rounded-xl">
         <CardHeader
           title="Import Groww Report"
-          subtitle="Select your F&O or Stocks P&L (.xlsx / .csv) — auto-detects trades & exact charges."
+          subtitle="Uploading a new file automatically clears old imported files so data never mismatches."
         />
         <div className="p-4 space-y-3">
           <div
@@ -150,7 +170,7 @@ export function ImportPage() {
               {uploading ? 'Reading report...' : 'Tap to choose Groww .xlsx or .csv'}
             </p>
             <p className="mt-1 text-xs text-ink-muted">
-              Tip: You can also tap <strong>Open with / Share → TradeLedger</strong> right after downloading from Groww.
+              Tip: You can also tap <strong>Open with / Share → TradeLens</strong> right after downloading from Groww.
             </p>
           </div>
 
@@ -171,7 +191,16 @@ export function ImportPage() {
             action={<Button variant="ghost" size="sm" onClick={() => setPreview(null)}>Cancel</Button>}
           />
           <div className="space-y-4 p-4">
-            {preview.isDuplicateFile && (
+            {hasExistingFiles && (
+              <div className="flex items-start gap-2 rounded-lg border border-accent/30 bg-accent-soft px-3 py-2 text-xs text-ink-secondary">
+                <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                <span>
+                  Confirming will <strong className="text-ink">clear {committedBatches.length} old imported file(s)</strong> and load only <strong className="text-ink">{preview.originalName}</strong> so nothing mismatches.
+                </span>
+              </div>
+            )}
+
+            {preview.isDuplicateFile && !hasExistingFiles && (
               <div className="flex items-start gap-2 rounded-lg border border-warn/30 bg-warn-soft px-3 py-2 text-xs text-warn">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{preview.duplicateFileWarning}</span>
@@ -184,20 +213,20 @@ export function ImportPage() {
                   <span className="font-semibold text-profit">Verified Groww Report — Ready!</span>
                   <Badge tone="profit">Verified</Badge>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-lg border border-line bg-surface p-2.5 text-center">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                  <div className="min-w-0 rounded-lg border border-line bg-surface p-2 sm:p-2.5 text-center">
                     <div className="text-[10px] text-ink-muted">Trades</div>
-                    <div className="num text-sm font-bold text-ink">{preview.growwSummary.tradesCount}</div>
+                    <div className="num text-xs min-[380px]:text-sm font-bold text-ink">{preview.growwSummary.tradesCount}</div>
                   </div>
-                  <div className="rounded-lg border border-line bg-surface p-2.5 text-center">
+                  <div className="min-w-0 rounded-lg border border-line bg-surface p-2 sm:p-2.5 text-center">
                     <div className="text-[10px] text-ink-muted">Gross P&amp;L</div>
-                    <div className={`num text-sm font-bold ${Number(preview.growwSummary.reportedGrossPnl) >= 0 ? 'text-profit' : 'text-loss'}`}>
+                    <div className={`num truncate text-xs min-[380px]:text-sm font-bold ${Number(preview.growwSummary.reportedGrossPnl) >= 0 ? 'text-profit' : 'text-loss'}`}>
                       ₹{Number(preview.growwSummary.reportedGrossPnl).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-line bg-surface p-2.5 text-center">
+                  <div className="min-w-0 rounded-lg border border-line bg-surface p-2 sm:p-2.5 text-center">
                     <div className="text-[10px] text-ink-muted">Charges</div>
-                    <div className="num text-sm font-bold text-loss">
+                    <div className="num truncate text-xs min-[380px]:text-sm font-bold text-loss">
                       ₹{Number(preview.growwSummary.reportedTotalCharges).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                   </div>
@@ -224,7 +253,11 @@ export function ImportPage() {
 
             <Button onClick={handleCommit} disabled={committing} className="w-full rounded-lg py-2.5" size="lg">
               <CheckCircle2 className="h-4 w-4" />
-              {committing ? 'Importing...' : `Confirm & Import ${preview.totalRows} Trades`}
+              {committing
+                ? 'Importing...'
+                : hasExistingFiles
+                  ? `Clear Old & Import ${preview.totalRows} Trades`
+                  : `Confirm & Import ${preview.totalRows} Trades`}
             </Button>
           </div>
         </Card>
@@ -247,18 +280,18 @@ export function ImportPage() {
               </div>
             )}
             <Button size="sm" onClick={() => navigate('/')}>
-              Go to Overview <ArrowRight className="h-3.5 w-3.5" />
+              Go to Dashboard <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </div>
         </Card>
       )}
 
       {/* Simple Import History */}
-      {historyData?.batches?.length > 0 && (
+      {committedBatches.length > 0 && (
         <Card className="rounded-xl">
           <CardHeader title="Imported Files" />
           <div className="divide-y divide-line">
-            {historyData.batches.filter((b: any) => b.status === 'committed').map((b: any) => (
+            {committedBatches.map((b: any) => (
               <div key={b.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <FileSpreadsheet className="h-4 w-4 shrink-0 text-accent" />

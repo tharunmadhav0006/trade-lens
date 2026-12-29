@@ -117,9 +117,9 @@ export function SettingsPage() {
 
       <Card className="rounded-xl border-loss/40">
         <CardHeader title="Clear All Data" subtitle="Removes all imported trades and charges from this device." />
-        <div className="flex flex-wrap items-center gap-2.5 p-4">
-          <Input placeholder='Type "DELETE"' value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)} className="w-40" />
-          <Button variant="danger" size="sm" disabled={deleteConfirm !== 'DELETE'} onClick={handleDeleteAll}>
+        <div className="flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center sm:p-4">
+          <Input placeholder='Type "DELETE"' value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)} className="w-full sm:w-40" />
+          <Button variant="danger" size="sm" className="w-full sm:w-auto" disabled={deleteConfirm !== 'DELETE'} onClick={handleDeleteAll}>
             <Trash2 className="h-3.5 w-3.5" /> Delete All
           </Button>
         </div>

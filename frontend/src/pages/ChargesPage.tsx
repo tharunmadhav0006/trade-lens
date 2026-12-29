@@ -17,8 +17,8 @@ export function ChargesPage() {
   if (isLoading) return <Card className="p-8 text-center text-xs text-ink-muted">Loading charges analysis...</Card>;
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard label="Total Charges" value={formatINR(data?.totalCharges ?? 0)} tone={data?.totalCharges > 0 ? 'loss' : 'neutral'} sub={`${data?.actualRecords || 0} actual · ${data?.estimatedRecords || 0} est.`} />
         <StatCard label="Avg Charge / Trade" value={formatINR(data?.avgChargePerTrade ?? 0)} />
         <StatCard label="Charges / Gross Win" value={data?.chargesPctOfGrossProfit != null ? formatPct(data.chargesPctOfGrossProfit) : 'N/A'} sub="Profitability drag" />
@@ -29,12 +29,12 @@ export function ChargesPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Charges by Category" subtitle="Actual reported brokerage, STT, GST, exchange & stamp duty" />
-          <div className="h-[260px] p-4">
+          <div className="h-[220px] sm:h-[260px] p-2 sm:p-4">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={(data?.byCategory || []).map((c: any) => ({ ...c, label: chargeLabel(c.category) }))}>
+              <BarChart data={(data?.byCategory || []).map((c: any) => ({ ...c, label: chargeLabel(c.category) }))} margin={{ bottom: 18 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={formatCompactINR} tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} width={60} />
+                <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} interval={0} angle={-20} textAnchor="end" height={42} />
+                <YAxis tickFormatter={formatCompactINR} tick={{ fontSize: 10, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} width={48} />
                 <Tooltip formatter={(v: any) => formatINR(v)} />
                 <Bar dataKey="amount" fill="#F59E0B" radius={[3, 3, 0, 0]} />
               </BarChart>
@@ -44,12 +44,12 @@ export function ChargesPage() {
 
         <Card>
           <CardHeader title="Gross P&L vs Net P&L" subtitle="Visualising the impact of charges over time" />
-          <div className="h-[260px] p-4">
+          <div className="h-[220px] sm:h-[260px] p-2 sm:p-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.dailyComparison || []}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={formatCompactINR} tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} width={60} />
+                <XAxis dataKey="date" tickFormatter={(v) => String(v).slice(5)} tick={{ fontSize: 10, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} minTickGap={24} />
+                <YAxis tickFormatter={formatCompactINR} tick={{ fontSize: 10, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} width={48} />
                 <ReferenceLine y={0} stroke="var(--text-muted)" />
                 <Tooltip formatter={(v: any) => formatINR(v)} />
                 <Bar dataKey="grossPnl" name="Gross P&L" fill="#94A3B8" radius={[2, 2, 0, 0]} />

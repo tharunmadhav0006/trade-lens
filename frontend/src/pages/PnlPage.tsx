@@ -30,7 +30,7 @@ export function PnlPage() {
   const snap = dayData?.snapshot;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Card>
         <CardHeader
           title="Selected Date Profit & Loss Inspector"
@@ -41,19 +41,19 @@ export function PnlPage() {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-40 py-1 text-xs"
+                className="w-full sm:w-40 py-1 text-xs"
               />
             </div>
           }
         />
-        <div className="p-4">
+        <div className="p-3 sm:p-4">
           {!selectedDate || !s ? (
             <p className="py-6 text-center text-xs text-ink-muted">
               No executions or charges recorded on {selectedDate || 'the selected date'}. Pick another date below.
             </p>
           ) : (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="space-y-3.5 sm:space-y-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 <StatCard label="Gross Winning Profit" value={formatINR(s.gross_win, true)} tone="profit" />
                 <StatCard label="Gross Losing Loss" value={formatINR(-Math.abs(Number(s.gross_loss)))} tone={Number(s.gross_loss) > 0 ? 'loss' : 'neutral'} />
                 <StatCard label="Gross Realised P&L" value={formatINR(s.gross_pnl, true)} tone={Number(s.gross_pnl) >= 0 ? 'profit' : 'loss'} />
@@ -61,7 +61,7 @@ export function PnlPage() {
                 <StatCard label="Actual Net P&L" value={formatINR(s.net_pnl, true)} tone={Number(s.net_pnl) >= 0 ? 'profit' : 'loss'} />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 text-xs">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-4 lg:grid-cols-6 text-xs">
                 <div className="rounded-md border border-line bg-canvas p-3">
                   <div className="text-ink-muted">Buy / Sell Execs</div>
                   <div className="num mt-1 font-semibold text-ink">{s.buy_executions} / {s.sell_executions}</div>
@@ -104,10 +104,37 @@ export function PnlPage() {
         </div>
       </Card>
 
-      {/* Date-wise Summary Table */}
+      {/* Date-wise Summary */}
       <Card>
-        <CardHeader title="Daily Profit & Loss Ledger" subtitle="Click any row to inspect full daily details above" />
-        <div className="overflow-x-auto">
+        <CardHeader title="Daily Profit & Loss Ledger" subtitle="Tap any row to inspect full daily details above" />
+        {/* Mobile card list */}
+        <div className="divide-y divide-line sm:hidden">
+          {(!listData?.days || listData.days.length === 0) && (
+            <div className="px-4 py-8 text-center text-xs text-ink-muted">No daily P&amp;L data in this range.</div>
+          )}
+          {listData?.days?.map((d: any) => (
+            <button
+              key={`m-${d.trade_date}`}
+              type="button"
+              onClick={() => setSelectedDate(d.trade_date)}
+              className={`flex w-full items-center justify-between gap-2.5 px-3.5 py-3 text-left text-xs ${selectedDate === d.trade_date ? 'bg-accent-soft' : 'hover:bg-subtle/60'}`}
+            >
+              <div className="min-w-0">
+                <div className="font-medium text-ink">{formatDateShort(d.trade_date)}</div>
+                <div className="mt-0.5 text-[10px] text-ink-muted">
+                  {d.completed_trades}T ({d.winning_trades}W/{d.losing_trades}L) · Chg {formatINR(d.total_charges)}
+                </div>
+              </div>
+              <div className="shrink-0 text-right">
+                <div className={`num text-sm font-semibold ${pnlColorClass(d.net_pnl)}`}>{formatINR(d.net_pnl, true)}</div>
+                <div className="num text-[10px] text-ink-muted">Gross {formatINR(d.gross_pnl, true)}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Tablet & Desktop full table */}
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-line bg-subtle/60 text-ink-secondary">
               <tr>
