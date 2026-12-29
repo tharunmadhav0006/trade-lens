@@ -1,6 +1,6 @@
 {
-  "name": "TradeLens — Personal F&O Trading Intelligence",
-  "short_name": "TradeLens",
+  "name": "Trade Lens — Personal F&O Trading Intelligence",
+  "short_name": "Trade Lens",
   "description": "Simple offline F&O profit, loss & charges tracker.",
   "start_url": "/",
   "display": "standalone",

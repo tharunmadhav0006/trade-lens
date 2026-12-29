@@ -170,7 +170,7 @@ export function ImportPage() {
               {uploading ? 'Reading report...' : 'Tap to choose Groww .xlsx or .csv'}
             </p>
             <p className="mt-1 text-xs text-ink-muted">
-              Tip: You can also tap <strong>Open with / Share → TradeLens</strong> right after downloading from Groww.
+              Tip: You can also tap <strong>Open with / Share → Trade Lens</strong> right after downloading from Groww.
             </p>
           </div>
 

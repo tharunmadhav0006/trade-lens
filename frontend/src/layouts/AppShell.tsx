@@ -93,9 +93,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className={cn('flex h-[64px] items-center border-b border-line px-4', collapsed ? 'justify-center' : 'justify-between')}>
         {!collapsed && (
           <div className="flex items-center gap-3">
-            <img src="/icon-192.png" alt="TradeLens" className="h-8 w-8 rounded-lg object-cover border border-line bg-[#0D1F1B]" />
+            <img src="/icon-192.png" alt="Trade Lens" className="h-8 w-8 rounded-lg object-cover border border-line bg-[#0D1F1B]" />
             <div className="leading-tight">
-              <div className="text-[15px] font-bold text-ink tracking-tight">TradeLens</div>
+              <div className="text-[15px] font-bold text-ink tracking-tight">Trade Lens</div>
               <div className="text-[11px] text-ink-muted">F&amp;O Intelligence</div>
             </div>
           </div>

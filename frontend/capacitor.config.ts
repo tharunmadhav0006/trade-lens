@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'in.tradeledger.app',
-  appName: 'TradeLens',
+  appName: 'Trade Lens',
   webDir: 'dist',
   server: {
     androidScheme: 'http',

@@ -405,10 +405,10 @@ export function AuthPage() {
         <div className="mb-4 flex flex-col items-center text-center">
           <img
             src="/icon-192.png"
-            alt="TradeLens"
+            alt="Trade Lens"
             className="h-14 w-14 rounded-2xl border border-[#00D09C]/40 bg-[#0D1F1B] object-cover shadow-[0_0_24px_rgba(0,208,156,0.35)]"
           />
-          <h1 className="mt-2.5 text-xl font-bold tracking-tight text-ink">TradeLens</h1>
+          <h1 className="mt-2.5 text-xl font-bold tracking-tight text-ink">Trade Lens</h1>
           <p className="mt-0.5 text-[11px] text-ink-secondary">Simple F&amp;O profit, loss &amp; charges tracker</p>
         </div>
 
