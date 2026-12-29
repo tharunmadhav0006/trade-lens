@@ -1,7 +1,7 @@
 {
   "name": "TradeLedger — Personal F&O Trading Intelligence",
   "short_name": "TradeLedger",
-  "description": "Personal Indian F&O trading analytics, charges tracking, and offline ledger.",
+  "description": "Simple offline F&O profit, loss & charges tracker.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#121212",
@@ -9,5 +9,14 @@
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "file_handlers": [
+    {
+      "action": "/import",
+      "accept": {
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+        "text/csv": [".csv"]
+      }
+    }
   ]
 }

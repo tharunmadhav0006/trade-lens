@@ -2,12 +2,11 @@ import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Upload, History, TrendingUp, Calendar,
-  Receipt, Wallet, ShieldAlert, Bot,
-  FileSpreadsheet, Settings, ChevronLeft, ChevronRight, Sun, Moon,
-  Menu, X, LogOut, CalendarRange, AlertTriangle,
+  Receipt, Settings, ChevronLeft, ChevronRight, Sun, Moon,
+  Menu, X, LogOut, CalendarRange,
 } from 'lucide-react';
 import { useApp, DATE_PRESETS } from '@/contexts/AppContext';
-import { cn, formatTimestampIST } from '@/utils/format';
+import { cn } from '@/utils/format';
 import { Badge, Button } from '@/components/ui/Primitives';
 
 const NAV_ITEMS = [
@@ -16,16 +15,12 @@ const NAV_ITEMS = [
   { path: '/trades', label: 'Trade History', icon: History },
   { path: '/pnl', label: 'Profit & Loss', icon: TrendingUp },
   { path: '/calendar', label: 'Trading Calendar', icon: Calendar },
-  { path: '/charges', label: 'Charges Analysis', icon: Receipt },
-  { path: '/capital', label: 'Capital Management', icon: Wallet },
-  { path: '/risk', label: 'Risk Management', icon: ShieldAlert },
-  { path: '/analyst', label: 'AI Analyst', icon: Bot },
-  { path: '/reports', label: 'Reports', icon: FileSpreadsheet },
+  { path: '/charges', label: 'Charges', icon: Receipt },
   { path: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { user, settings, lastImport, theme, toggleTheme, logout, dateFilter, setDateFilter } = useApp();
+  const { user, theme, toggleTheme, logout, dateFilter, setDateFilter } = useApp();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -150,10 +145,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
             <div>
               <h1 className="text-base font-semibold tracking-tight text-ink">{currentNav.label}</h1>
-              <p className="hidden sm:block text-[11px] text-ink-muted">
-                Last import: {lastImport?.committed_at ? formatTimestampIST(lastImport.committed_at) : 'No imports yet'}
-                {' · '}IST (Asia/Kolkata)
-              </p>
             </div>
           </div>
 
@@ -226,24 +217,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
-
-        {/* Honest synthetic data indicator banner */}
-        {settings?.has_synthetic_data === 1 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-warn/30 bg-warn-soft px-4 py-1.5 text-xs text-warn lg:px-6">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              <span>
-                <strong>Synthetic demo data active.</strong> These records are labeled demonstration fixtures — not real Groww imports.
-              </span>
-            </div>
-            <button
-              onClick={() => navigate('/import')}
-              className="font-semibold underline hover:opacity-80"
-            >
-              Manage / Delete in Import Reports
-            </button>
-          </div>
-        )}
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 lg:p-6">
           {children}
