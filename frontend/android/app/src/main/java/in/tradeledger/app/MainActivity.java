@@ -3,12 +3,19 @@ package in.tradeledger.app;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -46,7 +53,103 @@ public class MainActivity extends BridgeActivity {
             });
         }
 
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getBridge() == null || getBridge().getWebView() == null) {
+                    moveTaskToBack(true);
+                    return;
+                }
+                WebView wv = getBridge().getWebView();
+                wv.evaluateJavascript(
+                    "(function(){return window.__tlHandleBack ? window.__tlHandleBack() : 'exit';})();",
+                    result -> {
+                        if (result == null || !result.contains("handled")) {
+                            moveTaskToBack(true);
+                        }
+                    }
+                );
+            }
+        });
+
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().addJavascriptInterface(new BiometricBridge(), "TradeLensBiometric");
+        }
+
         handleIncomingFileIntent(getIntent());
+    }
+
+    private class BiometricBridge {
+        @JavascriptInterface
+        public boolean isAvailable() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false;
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    BiometricManager bm = getSystemService(BiometricManager.class);
+                    if (bm == null) return false;
+                    int res = bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.BIOMETRIC_WEAK);
+                    return res == BiometricManager.BIOMETRIC_SUCCESS;
+                }
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void authenticate(final String title, final String subtitle) {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+                    sendBiometricResult(false, "Biometric unlock requires Android 9 or newer.");
+                    return;
+                }
+                try {
+                    CancellationSignal signal = new CancellationSignal();
+                    BiometricPrompt.Builder builder = new BiometricPrompt.Builder(MainActivity.this)
+                        .setTitle(title != null && !title.isEmpty() ? title : "Unlock Trade Lens")
+                        .setSubtitle(subtitle != null && !subtitle.isEmpty() ? subtitle : "Verify with fingerprint or face")
+                        .setNegativeButton("Use PIN", ContextCompat.getMainExecutor(MainActivity.this),
+                            (dialog, which) -> sendBiometricResult(false, "use_pin"));
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        builder.setAllowedAuthenticators(
+                            BiometricManager.Authenticators.BIOMETRIC_STRONG |
+                            BiometricManager.Authenticators.BIOMETRIC_WEAK
+                        );
+                    }
+
+                    builder.build().authenticate(signal, ContextCompat.getMainExecutor(MainActivity.this),
+                        new BiometricPrompt.AuthenticationCallback() {
+                            @Override
+                            public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                                sendBiometricResult(true, "ok");
+                            }
+
+                            @Override
+                            public void onAuthenticationError(int errorCode, CharSequence errString) {
+                                sendBiometricResult(false, errString != null ? errString.toString() : "cancelled");
+                            }
+
+                            @Override
+                            public void onAuthenticationFailed() {
+                                // Keep prompt open for retry
+                            }
+                        });
+                } catch (Exception e) {
+                    sendBiometricResult(false, e.getMessage() != null ? e.getMessage() : "unavailable");
+                }
+            });
+        }
+    }
+
+    private void sendBiometricResult(boolean ok, String message) {
+        String qMsg = JSONObject.quote(message != null ? message : "");
+        String js = "if(window.__tlOnBiometricResult){window.__tlOnBiometricResult(" + (ok ? "true" : "false") + "," + qMsg + ");}";
+        runOnUiThread(() -> {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().evaluateJavascript(js, null);
+            }
+        });
     }
 
     @Override

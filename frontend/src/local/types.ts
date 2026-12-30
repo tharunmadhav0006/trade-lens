@@ -224,6 +224,16 @@ export interface LocalColumnMapping {
   updated_at: string;
 }
 
+export type DailyNoteMood = 'disciplined' | 'patience' | 'fomo' | 'revenge';
+
+export interface LocalDailyNote {
+  user_id: string;
+  note_date: string;
+  note_text: string;
+  mood: DailyNoteMood | null;
+  updated_at: string;
+}
+
 export interface LocalDatabase {
   schemaVersion: number;
   users: LocalUser[];
@@ -238,6 +248,7 @@ export interface LocalDatabase {
   charges: LocalCharge[];
   capital_transactions: LocalCapitalTx[];
   daily_performance: LocalDailyPerformance[];
+  daily_notes: LocalDailyNote[];
   account_snapshots: LocalAccountSnapshot[];
   risk_settings: LocalRiskSettings[];
   reconciliation_records: LocalReconciliation[];

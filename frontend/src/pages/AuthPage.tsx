@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { ShieldCheck, Fingerprint } from 'lucide-react';
 import { apiRequest } from '@/services/api';
 import { useApp } from '@/contexts/AppContext';
 import { Button, Card, Input } from '@/components/ui/Primitives';
@@ -373,25 +373,23 @@ function TradingBackground() {
 
 export function AuthPage() {
   const { setAuthSession } = useApp();
-  const [mode, setMode] = useState<'login' | 'register'>('register');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
-      const path = mode === 'login' ? '/auth/login' : '/auth/register';
-      const body = mode === 'login' ? { email, password } : { displayName, email, password };
-      const res = await apiRequest(path, { method: 'POST', body: JSON.stringify(body) });
+      const res = await apiRequest('/auth/quick-signin', {
+        method: 'POST',
+        body: JSON.stringify({ displayName, email }),
+      });
       await setAuthSession(res.user, res.token);
     } catch (err: any) {
-      setError(err?.message || 'Authentication failed.');
+      setError(err?.message || 'Could not continue.');
     } finally {
       setLoading(false);
     }
@@ -414,79 +412,38 @@ export function AuthPage() {
           <p className="mt-0.5 text-[11px] text-ink-secondary">Simple F&amp;O profit, loss &amp; charges tracker</p>
         </div>
 
-        {/* Clean Frosted Card so highlighted trend lines glow around & behind it */}
+        {/* Clean Frosted Card — passwordless setup; protected by PIN & Biometric inside the app */}
         <Card className="rounded-2xl border border-line/80 bg-surface/[0.84] p-5 shadow-2xl backdrop-blur-md sm:p-6">
-          <div className="mb-5 grid grid-cols-2 rounded-lg border border-line bg-canvas p-1">
-            <button
-              type="button"
-              onClick={() => { setMode('login'); setError(null); }}
-              className={`rounded-md py-2.5 text-sm font-semibold transition-colors ${
-                mode === 'login' ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => { setMode('register'); setError(null); }}
-              className={`rounded-md py-2.5 text-sm font-semibold transition-colors ${
-                mode === 'register' ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              Create Account
-            </button>
+          <div className="mb-4 text-center">
+            <h2 className="text-base font-semibold text-ink">Welcome to Trade Lens</h2>
+            <p className="mt-1 text-xs text-ink-muted">
+              No separate password needed — protect with PIN &amp; Fingerprint inside.
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
-            {mode === 'register' && (
-              <div>
-                <label className="mb-1 block text-xs font-medium text-ink-secondary">Your Name</label>
-                <Input
-                  required
-                  autoComplete="name"
-                  placeholder="Enter your name"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                />
-              </div>
-            )}
+            <div>
+              <label className="mb-1 block text-xs font-medium text-ink-secondary">Your Name</label>
+              <Input
+                required
+                autoComplete="name"
+                placeholder="Enter your name"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+              />
+            </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-ink-secondary">Email</label>
+              <label className="mb-1 block text-xs font-medium text-ink-secondary">Email Address</label>
               <Input
                 type="email"
                 required
                 autoComplete="email"
                 inputMode="email"
-                placeholder="you@example.com"
+                placeholder="you@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-medium text-ink-secondary">Password</label>
-              <div className="relative">
-                <Input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  minLength={mode === 'register' ? 8 : 1}
-                  placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pr-12"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  title={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted hover:bg-subtle hover:text-ink transition-colors"
-                >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
             </div>
 
             {error && (
@@ -495,10 +452,15 @@ export function AuthPage() {
               </div>
             )}
 
-            <Button type="submit" className="w-full rounded-lg py-2.5 text-sm font-semibold" disabled={loading}>
-              {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
+            <Button type="submit" className="w-full rounded-lg py-3 text-sm font-semibold" disabled={loading}>
+              {loading ? 'Please wait...' : 'Continue'}
             </Button>
           </form>
+
+          <div className="mt-4 flex items-center justify-center gap-4 border-t border-line pt-3 text-[11px] text-ink-muted">
+            <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5 text-accent" /> 4-Digit PIN</span>
+            <span className="inline-flex items-center gap-1"><Fingerprint className="h-3.5 w-3.5 text-accent" /> Biometric Unlock</span>
+          </div>
         </Card>
       </div>
     </div>

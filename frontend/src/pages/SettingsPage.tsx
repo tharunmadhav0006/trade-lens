@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Upload, Trash2 } from 'lucide-react';
+import { Download, Upload, Trash2, ShieldCheck, Fingerprint } from 'lucide-react';
 import { apiRequest, downloadExport } from '@/services/api';
 import { useApp } from '@/contexts/AppContext';
 import { Card, CardHeader, Button, Input, Select } from '@/components/ui/Primitives';
+import { LockScreen } from '@/components/LockScreen';
+import { loadAppLockConfig, saveAppLockConfig, isBiometricAvailable } from '@/utils/appLock';
 
 export function SettingsPage() {
   const { refreshAuth, setTheme } = useApp();
@@ -22,6 +24,15 @@ export function SettingsPage() {
   });
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState('');
+  const [lockCfg, setLockCfg] = useState(() => loadAppLockConfig());
+  const [showPinSetup, setShowPinSetup] = useState(false);
+  const bioAvailable = isBiometricAvailable();
+
+  const updateLockCfg = (next: typeof lockCfg) => {
+    saveAppLockConfig(next);
+    setLockCfg(next);
+    window.dispatchEvent(new Event('tl-lock-config-changed'));
+  };
 
   useEffect(() => {
     if (data?.user && data?.settings) {
@@ -103,6 +114,60 @@ export function SettingsPage() {
       </Card>
 
       <Card className="rounded-xl">
+        <CardHeader title="App Lock (PIN & Biometric)" subtitle="Protect your P&L every time Trade Lens opens." />
+        <div className="space-y-3 p-4 text-xs">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <ShieldCheck className="h-5 w-5 shrink-0 text-accent" />
+              <div className="min-w-0">
+                <div className="font-semibold text-ink">4-Digit PIN Lock</div>
+                <div className="text-[11px] text-ink-muted">{lockCfg.enabled ? 'Enabled on app open & resume' : 'Off'}</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {lockCfg.enabled ? (
+                <>
+                  <Button variant="secondary" size="sm" onClick={() => setShowPinSetup(true)}>Change</Button>
+                  <Button variant="ghost" size="sm" className="text-loss" onClick={() => updateLockCfg({ ...lockCfg, enabled: false, pinHash: null, biometricEnabled: false, promptDismissed: true })}>
+                    Turn Off
+                  </Button>
+                </>
+              ) : (
+                <Button size="sm" onClick={() => setShowPinSetup(true)}>Set PIN</Button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Fingerprint className="h-5 w-5 shrink-0 text-accent" />
+              <div className="min-w-0">
+                <div className="font-semibold text-ink">Fingerprint / Face Unlock</div>
+                <div className="text-[11px] text-ink-muted">
+                  {bioAvailable ? 'Available on this device' : 'Available on installed Android app with biometrics'}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={!lockCfg.enabled || !bioAvailable}
+              onClick={() => updateLockCfg({ ...lockCfg, biometricEnabled: !lockCfg.biometricEnabled })}
+              aria-label="Toggle biometric unlock"
+              className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40 ${
+                lockCfg.enabled && lockCfg.biometricEnabled ? 'bg-accent' : 'bg-subtle border border-line'
+              }`}
+            >
+              <span
+                className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                  lockCfg.enabled && lockCfg.biometricEnabled ? 'left-6' : 'left-1'
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+      </Card>
+
+      <Card className="rounded-xl">
         <CardHeader title="Backup & Restore" subtitle="Save or restore a copy of your trades anytime." />
         <div className="flex flex-wrap gap-2 p-4">
           <Button variant="secondary" size="sm" onClick={() => downloadExport('/settings/backup', 'tradelens_backup.json')}>
@@ -124,6 +189,18 @@ export function SettingsPage() {
           </Button>
         </div>
       </Card>
+
+      {showPinSetup && (
+        <LockScreen
+          mode="setup"
+          onCancelSetup={() => setShowPinSetup(false)}
+          onSetupComplete={(pinHash, enableBio) => {
+            updateLockCfg({ enabled: true, pinHash, biometricEnabled: enableBio, promptDismissed: true });
+            setShowPinSetup(false);
+            setStatusMsg(enableBio ? 'PIN & Biometric Lock enabled!' : '4-Digit PIN Lock enabled!');
+          }}
+        />
+      )}
     </div>
   );
 }

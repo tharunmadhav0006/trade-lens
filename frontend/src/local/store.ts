@@ -20,6 +20,7 @@ export function createEmptyDatabase(): LocalDatabase {
     charges: [],
     capital_transactions: [],
     daily_performance: [],
+    daily_notes: [],
     account_snapshots: [],
     risk_settings: [],
     reconciliation_records: [],

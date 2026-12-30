@@ -226,20 +226,27 @@ export function OverviewPage() {
       </Card>
 
       {/* 5. Quick Links Row (Groww-style clean shortcuts) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <button
+          onClick={() => navigate('/pnl')}
+          className="flex min-h-[48px] min-w-0 items-center justify-between gap-1 rounded-xl border border-line bg-surface px-2.5 py-3 sm:px-4 text-left text-[11px] sm:text-sm font-medium text-ink hover:bg-subtle transition-colors"
+        >
+          <span className="truncate">Daily P&amp;L</span>
+          <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-ink-muted" />
+        </button>
         <button
           onClick={() => navigate('/calendar')}
-          className="flex min-h-[48px] min-w-0 items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 py-3.5 sm:px-4 text-left text-xs sm:text-sm font-medium text-ink hover:bg-subtle transition-colors"
+          className="flex min-h-[48px] min-w-0 items-center justify-between gap-1 rounded-xl border border-line bg-surface px-2.5 py-3 sm:px-4 text-left text-[11px] sm:text-sm font-medium text-ink hover:bg-subtle transition-colors"
         >
-          <span className="truncate">Trading Calendar</span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" />
+          <span className="truncate">Calendar</span>
+          <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-ink-muted" />
         </button>
         <button
           onClick={() => navigate('/charges')}
-          className="flex min-h-[48px] min-w-0 items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 py-3.5 sm:px-4 text-left text-xs sm:text-sm font-medium text-ink hover:bg-subtle transition-colors"
+          className="flex min-h-[48px] min-w-0 items-center justify-between gap-1 rounded-xl border border-line bg-surface px-2.5 py-3 sm:px-4 text-left text-[11px] sm:text-sm font-medium text-ink hover:bg-subtle transition-colors"
         >
-          <span className="truncate">Charges Breakdown</span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" />
+          <span className="truncate">Charges</span>
+          <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-ink-muted" />
         </button>
       </div>
 

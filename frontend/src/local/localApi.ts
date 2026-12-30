@@ -72,6 +72,32 @@ export async function handleLocalApiRequest<T = any>(rawPath: string, options: R
   }
 
   // ---------- AUTH ----------
+  if (pathname === '/auth/quick-signin' && method === 'POST') {
+    const email = String(body?.email || '').toLowerCase().trim();
+    const displayNameInput = String(body?.displayName || '').trim();
+    if (!email.includes('@')) throw new LocalApiError('Please enter a valid email.');
+
+    let user = db.users.find((u) => u.email === email);
+    const ts = nowIso();
+    if (!user) {
+      const userId = newId();
+      const displayName = displayNameInput || email.split('@')[0] || 'Trader';
+      const internalSecret = generateToken();
+      user = { id: userId, email, password_hash: await hashPasswordLocal(internalSecret), display_name: displayName, role: 'user', created_at: ts, updated_at: ts };
+      db.users.push(user);
+      db.user_settings.push({ user_id: userId, currency: 'INR', timezone: 'Asia/Kolkata', theme: 'dark', initial_capital: '0.00', matching_method: 'FIFO', win_rate_basis: 'NET', breakeven_threshold: '0.00', has_synthetic_data: 0, updated_at: ts });
+      db.risk_settings.push({ user_id: userId, max_daily_loss: null, max_weekly_loss: null, max_monthly_loss: null, max_trades_per_day: null, max_capital_allocation: null, monthly_profit_target: null, updated_at: ts });
+    } else if (displayNameInput && displayNameInput !== user.display_name) {
+      user.display_name = displayNameInput;
+      user.updated_at = ts;
+    }
+
+    const rawToken = generateToken();
+    db.sessions.push({ tokenHash: await sha256Hex(rawToken), userId: user.id, expiresAt: new Date(Date.now() + 365 * 86400 * 1000).toISOString() });
+    await saveLocalDb(db);
+    return { user: { id: user.id, email: user.email, displayName: user.display_name, role: user.role }, token: rawToken } as T;
+  }
+
   if (pathname === '/auth/register' && method === 'POST') {
     const email = String(body?.email || '').toLowerCase().trim();
     const password = String(body?.password || '');
@@ -449,6 +475,7 @@ export async function handleLocalApiRequest<T = any>(rawPath: string, options: R
   if (dateMatch) {
     const date = dateMatch[1];
     const contractMap = new Map(db.contracts.filter((c) => c.user_id === userId).map((c) => [c.id, c]));
+    const note = (db.daily_notes || []).find((n) => n.user_id === userId && n.note_date === date) || null;
     return {
       date,
       summary: db.daily_performance.find((d) => d.user_id === userId && d.trade_date === date) || null,
@@ -456,19 +483,51 @@ export async function handleLocalApiRequest<T = any>(rawPath: string, options: R
       matchedLots: db.matched_trade_lots.filter((l) => l.user_id === userId && l.exit_date === date).map((l) => ({ ...l, trading_symbol: contractMap.get(l.contract_id)?.trading_symbol || '' })),
       charges: db.charges.filter((c) => c.user_id === userId && c.charge_date === date),
       journal: [],
+      note,
     } as T;
+  }
+
+  // ---------- DAILY QUICK NOTES & MOOD ----------
+  const noteMatch = pathname.match(/^\/notes\/(\d{4}-\d{2}-\d{2})$/);
+  if (noteMatch) {
+    const date = noteMatch[1];
+    if (!Array.isArray(db.daily_notes)) db.daily_notes = [];
+    if (method === 'PUT') {
+      const noteText = String(body?.noteText ?? '').trim().slice(0, 160);
+      const moodRaw = body?.mood;
+      const validMoods = ['disciplined', 'patience', 'fomo', 'revenge'];
+      const mood = validMoods.includes(moodRaw) ? moodRaw : null;
+      db.daily_notes = db.daily_notes.filter((n) => !(n.user_id === userId && n.note_date === date));
+      if (noteText || mood) {
+        db.daily_notes.push({
+          user_id: userId,
+          note_date: date,
+          note_text: noteText,
+          mood,
+          updated_at: nowIso(),
+        });
+      }
+      await saveLocalDb(db);
+      return { ok: true, note: db.daily_notes.find((n) => n.user_id === userId && n.note_date === date) || null } as T;
+    }
+    if (method === 'DELETE') {
+      db.daily_notes = db.daily_notes.filter((n) => !(n.user_id === userId && n.note_date === date));
+      await saveLocalDb(db);
+      return { ok: true } as T;
+    }
   }
 
   if (pathname === '/calendar') {
     const month = params.get('month') || todayIst().slice(0, 7);
     const days = db.daily_performance.filter((d) => d.user_id === userId && d.trade_date.startsWith(month)).sort((a, b) => a.trade_date.localeCompare(b.trade_date));
+    const notes = (db.daily_notes || []).filter((n) => n.user_id === userId && n.note_date.startsWith(month));
     let gross = ZERO, ch = ZERO, net = ZERO, winDays = 0, lossDays = 0, breakevenDays = 0;
     for (const d of days) {
       gross = gross.plus(D(d.gross_pnl)); ch = ch.plus(D(d.total_charges));
       const np = D(d.net_pnl); net = net.plus(np);
       if (np.gt(0)) winDays++; else if (np.lt(0)) lossDays++; else if (d.completed_trades > 0) breakevenDays++;
     }
-    return { month, days, summary: { grossPnl: toNum(gross) ?? 0, totalCharges: toNum(ch) ?? 0, netPnl: toNum(net) ?? 0, winDays, lossDays, breakevenDays, activeDays: days.length } } as T;
+    return { month, days, notes, summary: { grossPnl: toNum(gross) ?? 0, totalCharges: toNum(ch) ?? 0, netPnl: toNum(net) ?? 0, winDays, lossDays, breakevenDays, activeDays: days.length } } as T;
   }
 
   // ---------- CHARGES ----------
@@ -612,6 +671,7 @@ export async function handleLocalApiRequest<T = any>(rawPath: string, options: R
     db.charges = db.charges.filter((x) => x.user_id !== userId);
     db.capital_transactions = db.capital_transactions.filter((x) => x.user_id !== userId);
     db.daily_performance = db.daily_performance.filter((x) => x.user_id !== userId);
+    db.daily_notes = (db.daily_notes || []).filter((x) => x.user_id !== userId);
     db.account_snapshots = [];
     await saveLocalDb(db);
     return { ok: true } as T;

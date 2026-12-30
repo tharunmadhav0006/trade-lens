@@ -3,12 +3,13 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   LayoutDashboard, Upload, History, TrendingUp, Calendar,
-  Receipt, Settings, ChevronLeft, ChevronRight, Sun, Moon,
-  Menu, X, LogOut, CalendarRange, Trash2, AlertTriangle, ChevronDown,
+  Receipt, Settings, Sun, Moon,
+  LogOut, CalendarRange, Trash2, AlertTriangle, ChevronDown,
 } from 'lucide-react';
 import { useApp, DATE_PRESETS } from '@/contexts/AppContext';
 import { apiRequest } from '@/services/api';
 import { cn } from '@/utils/format';
+import { registerOverlayBackHandler } from '@/utils/backHandler';
 import { Badge, Button } from '@/components/ui/Primitives';
 
 const NAV_ITEMS = [
@@ -20,11 +21,17 @@ const NAV_ITEMS = [
   { path: '/charges', label: 'Charges', icon: Receipt },
 ];
 
+const MOBILE_BOTTOM_TABS = [
+  { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { path: '/trades', label: 'Trades', icon: History },
+  { path: '/calendar', label: 'Calendar', icon: Calendar },
+  { path: '/charges', label: 'Charges', icon: Receipt },
+  { path: '/import', label: 'Import', icon: Upload },
+];
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, theme, toggleTheme, logout, refreshAuth, dateFilter, setDateFilter } = useApp();
   const qc = useQueryClient();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [clearModalOpen, setClearModalOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -50,6 +57,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       document.removeEventListener('keydown', onKey);
     };
   }, [profileOpen]);
+
+  // Android back gesture closes open menus/modals before navigating back
+  useEffect(() => {
+    if (!profileOpen) return;
+    return registerOverlayBackHandler(() => {
+      setProfileOpen(false);
+      return true;
+    });
+  }, [profileOpen]);
+
+  useEffect(() => {
+    if (!clearModalOpen) return;
+    return registerOverlayBackHandler(() => {
+      if (!clearing) setClearModalOpen(false);
+      return true;
+    });
+  }, [clearModalOpen, clearing]);
 
   const handleConfirmClearAll = async () => {
     setClearError(null);
@@ -88,100 +112,53 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const SidebarContent = (
-    <div className="flex h-full flex-col">
-      <div className={cn('flex h-[64px] items-center border-b border-line px-4', collapsed ? 'justify-center' : 'justify-between')}>
-        {!collapsed && (
-          <div className="flex items-center gap-3">
-            <img src="/icon-192.png" alt="Trade Lens" className="h-8 w-8 rounded-lg object-cover border border-line bg-[#0D1F1B]" />
-            <div className="leading-tight">
-              <div className="text-[15px] font-bold text-ink tracking-tight">Trade Lens</div>
-              <div className="text-[11px] text-ink-muted">F&amp;O Intelligence</div>
-            </div>
-          </div>
-        )}
-        <button
-          onClick={() => setCollapsed((v) => !v)}
-          className="hidden lg:flex h-8 w-8 items-center justify-center rounded-md text-ink-muted hover:bg-subtle hover:text-ink"
-          aria-label="Toggle sidebar"
-        >
-          {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </button>
-        <button
-          onClick={() => setMobileOpen(false)}
-          className="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-subtle"
-          aria-label="Close menu"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
-
-      <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-1">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === '/'}
-              onClick={() => setMobileOpen(false)}
-              title={collapsed ? item.label : undefined}
-              className={({ isActive }) =>
-                cn(
-                  'flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors',
-                  collapsed && 'justify-center px-0',
-                  isActive
-                    ? 'bg-accent-soft text-accent'
-                    : 'text-ink-secondary hover:bg-subtle hover:text-ink'
-                )
-              }
-            >
-              <Icon className="h-5 w-5 shrink-0" />
-              {!collapsed && <span className="truncate">{item.label}</span>}
-            </NavLink>
-          );
-        })}
-      </nav>
-    </div>
-  );
-
   return (
-    <div className="flex min-h-[100dvh] w-full overflow-x-clip bg-canvas text-ink">
-      {/* Desktop sidebar */}
-      <aside
-        className={cn(
-          'hidden lg:block shrink-0 border-r border-line bg-surface sticky top-0 h-screen transition-all duration-150',
-          collapsed ? 'w-[64px]' : 'w-[232px]'
-        )}
-      >
-        {SidebarContent}
-      </aside>
-
-      {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-10 h-full w-[250px] border-r border-line bg-surface">
-            {SidebarContent}
-          </aside>
-        </div>
-      )}
-
-      {/* Main area */}
+    <div className="flex min-h-[100dvh] w-full flex-col overflow-x-clip bg-canvas text-ink">
+      {/* Main full-width area (no left sidebar!) */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-line bg-surface px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-4 lg:px-6">
-          <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-2">
-            {/* Left: Menu + Page title */}
-            <div className="flex items-center gap-2 min-w-0">
-              <button
-                onClick={() => setMobileOpen(true)}
-                className="lg:hidden flex h-10 w-10 items-center justify-center rounded-lg text-ink-secondary hover:bg-subtle shrink-0"
-                aria-label="Open menu"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
-              <h1 className="truncate text-[17px] sm:text-base font-semibold tracking-tight text-ink">{currentTitle}</h1>
-            </div>
+        <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-md px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-4 lg:px-6">
+          <div className="mx-auto flex min-h-[44px] w-full max-w-[1440px] flex-wrap items-center justify-between gap-2">
+            {/* Left: Trade Lens icon + Page title */}
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="flex items-center gap-2.5 min-w-0 text-left hover:opacity-90 transition-opacity"
+              aria-label="Go to Dashboard"
+            >
+              <img
+                src="/icon-192.png"
+                alt="Trade Lens"
+                className="h-8 w-8 rounded-lg border border-line bg-[#0D1F1B] object-cover shrink-0"
+              />
+              <h1 className="truncate text-[17px] sm:text-base font-semibold tracking-tight text-ink">
+                {currentTitle}
+              </h1>
+            </button>
+
+            {/* Center: Clean horizontal nav tabs on desktop/laptop (no left column needed) */}
+            <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 rounded-xl border border-line bg-canvas p-1">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === '/'}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap',
+                        isActive
+                          ? 'bg-accent-soft text-accent'
+                          : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+                      )
+                    }
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{item.path === '/import' ? 'Import' : item.path === '/trades' ? 'Trades' : item.path === '/pnl' ? 'P&L' : item.path === '/calendar' ? 'Calendar' : item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
 
             {/* Right: Profile menu stays ALWAYS at the far top-right */}
             <div className="flex items-center gap-2 shrink-0">
@@ -369,10 +346,49 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-6">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-3 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:p-6 lg:pb-6">
           {children}
         </main>
       </div>
+
+      {/* Groww-style Mobile Bottom Tab Bar */}
+      <nav
+        aria-label="Primary bottom navigation"
+        className="fixed bottom-0 left-0 right-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5">
+          {MOBILE_BOTTOM_TABS.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <NavLink
+                key={tab.path}
+                to={tab.path}
+                end={tab.path === '/'}
+                className={({ isActive }) =>
+                  cn(
+                    'flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors active:scale-95',
+                    isActive ? 'text-accent' : 'text-ink-muted hover:text-ink'
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <div
+                      className={cn(
+                        'flex h-7 w-11 items-center justify-center rounded-full transition-colors',
+                        isActive ? 'bg-accent-soft' : 'bg-transparent'
+                      )}
+                    >
+                      <Icon className={cn('h-5 w-5', isActive ? 'text-accent' : 'text-ink-muted')} />
+                    </div>
+                    <span className="truncate leading-none">{tab.label}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Clear All Data Confirmation Modal */}
       {clearModalOpen && (
