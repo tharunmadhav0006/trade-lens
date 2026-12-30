@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { apiRequest } from '@/services/api';
 import { useApp } from '@/contexts/AppContext';
 import { Button, Card, Input } from '@/components/ui/Primitives';
@@ -378,6 +379,7 @@ export function AuthPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -464,15 +466,27 @@ export function AuthPage() {
 
             <div>
               <label className="mb-1 block text-xs font-medium text-ink-secondary">Password</label>
-              <Input
-                type="password"
-                required
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                minLength={mode === 'register' ? 8 : 1}
-                placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <div className="relative">
+                <Input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  minLength={mode === 'register' ? 8 : 1}
+                  placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pr-12"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted hover:bg-subtle hover:text-ink transition-colors"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
             </div>
 
             {error && (
@@ -486,10 +500,6 @@ export function AuthPage() {
             </Button>
           </form>
         </Card>
-
-        <p className="mt-4 text-center text-[11px] text-ink-muted">
-          100% private · Saved directly on your device
-        </p>
       </div>
     </div>
   );
