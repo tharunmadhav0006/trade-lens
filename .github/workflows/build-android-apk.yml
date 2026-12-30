@@ -1,4 +1,4 @@
-name: Build Android APK (TradeLens)
+name: Build Android APK (Trade Lens)
 
 on:
   workflow_dispatch:

@@ -1,4 +1,4 @@
-# TradeLedger — Deployment Guide
+# Trade Lens — Deployment Guide
 
 ## 1. Prerequisites
 - **Local Development**: Node.js `v22.5+` (tested on `v24.22.1` for built-in `node:sqlite`) and npm `10+`.
@@ -7,7 +7,7 @@
 ## 2. Quick Local Run (Windows PowerShell)
 ```powershell
 # 1. Start Backend (http://localhost:8000)
-cd tradeledger\backend
+cd Trade Lens\backend
 npm.cmd install
 copy .env.example .env
 npm.cmd run dev
@@ -24,7 +24,7 @@ Copy `.env.example` to `.env`:
 ```env
 NODE_ENV=development
 PORT=8000
-DATABASE_PATH=./data/tradeledger.sqlite
+DATABASE_PATH=./data/Trade Lens.sqlite
 UPLOAD_DIR=./data/uploads
 SESSION_SECRET=change-this-to-a-long-random-secret
 CORS_ORIGIN=http://localhost:5173
@@ -43,18 +43,18 @@ The provided `docker-compose.yml` configures:
 - `frontend`: Nginx serving the Vite production build and proxying `/api` to the backend
 
 ## 5. Android App (Capacitor + Android Studio)
-TradeLedger includes a native Android Studio project at `frontend/android/` (package ID `in.tradeledger.app`).
+Trade Lens includes a native Android Studio project at `frontend/android/` (package ID `in.Trade Lens.app`).
 
 ```powershell
 # Rebuild web bundle and sync into Android project
-cd tradeledger\frontend
+cd Trade Lens\frontend
 npm.cmd run android:sync
 
 # Open in Android Studio
 npm.cmd run android:open
 ```
 
-- **Backend server requirement**: Keep the TradeLedger backend running on your PC (`cd backend && npm.cmd run start`, binds to `0.0.0.0:8000`).
+- **Backend server requirement**: Keep the Trade Lens backend running on your PC (`cd backend && npm.cmd run start`, binds to `0.0.0.0:8000`).
 - **Android Emulator**: Defaults automatically to `http://10.0.2.2:8000`.
 - **Real Android phone (same Wi-Fi)**: Tap **Configure server URL (Android / LAN)** on the Sign In screen (or **Settings → Mobile App / API Server Connection**) and enter `http://<YOUR-PC-LAN-IP>:8000`.
 - **Production security**: Switch `cleartext` off in `capacitor.config.ts` and `network_security_config.xml` and point the app at an HTTPS backend before publishing an APK.

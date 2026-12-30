@@ -1,4 +1,4 @@
-# TradeLedger — Requirements Analysis
+# Trade Lens — Requirements Analysis
 
 ## 1. Functional Requirements (FR)
 

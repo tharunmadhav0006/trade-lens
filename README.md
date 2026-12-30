@@ -1,8 +1,8 @@
 # Trade Lens — Personal F&O Trading Intelligence
 
-[![Download iOS IPA](https://img.shields.io/badge/Download_iOS-.IPA_(v1.0.0)-0D1F1B?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/tharunmadhav0006/trade-lens/releases/download/v1.0.0/TradeLedger.ipa)
-[![Download Android APK](https://img.shields.io/badge/Download_Android-.APK_(v1.0.0)-00B386?style=for-the-badge&logo=android&logoColor=white)](https://github.com/tharunmadhav0006/trade-lens/releases/download/v1.0.0/TradeLedger-Android.apk)
-[![All Releases](https://img.shields.io/badge/GitHub_Releases-v1.0.0-181717?style=for-the-badge&logo=github)](https://github.com/tharunmadhav0006/trade-lens/releases/tag/v1.0.0)
+[![Download iOS IPA](https://img.shields.io/badge/Download_iOS-.IPA_(v1.1.0)-0D1F1B?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/tharunmadhav0006/trade-lens/releases/download/v1.1.0/TradeLens.ipa)
+[![Download Android APK](https://img.shields.io/badge/Download_Android-.APK_(v1.1.0)-00B386?style=for-the-badge&logo=android&logoColor=white)](https://github.com/tharunmadhav0006/trade-lens/releases/download/v1.1.0/TradeLens.apk)
+[![All Releases](https://img.shields.io/badge/GitHub_Releases-v1.1.0-181717?style=for-the-badge&logo=github)](https://github.com/tharunmadhav0006/trade-lens/releases/tag/v1.1.0)
 
 > **Install notes:**
 > - **Android:** Click **Download Android .APK** → tap the file to install directly.

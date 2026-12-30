@@ -1,4 +1,4 @@
-# TradeLedger — iOS (`.ipa`) Setup & GitHub Build Guide
+# Trade Lens — iOS (`.ipa`) Setup & GitHub Build Guide
 
 Your **Capacitor iOS Xcode project** (`frontend/ios/`) and **GitHub Actions cloud macOS workflow** (`.github/workflows/build-ios-ipa.yml`) are already configured with:
 - **Concept 4 Obsidian Pillar "T" Shield** (`1024×1024` opaque PNG `AppIcon-512@2x.png`)
@@ -9,35 +9,35 @@ Your **Capacitor iOS Xcode project** (`frontend/ios/`) and **GitHub Actions clou
 
 ---
 
-## Option A — Build `TradeLedger.ipa` Automatically on GitHub (No Mac Needed!)
+## Option A — Build `TradeLens.ipa` Automatically on GitHub (No Mac Needed!)
 
-### Step 1: Push `tradeledger/` to GitHub
-Create a **private** repository on GitHub (e.g. `tradeledger`), then run in PowerShell:
+### Step 1: Push `Trade Lens/` to GitHub
+Create a **private** repository on GitHub (e.g. `Trade Lens`), then run in PowerShell:
 ```powershell
-cd c:\Users\CHEENU\.antigravity-ide\extensions\tradeledger
+cd c:\Users\CHEENU\.antigravity-ide\extensions\Trade Lens
 git init
 git add .
 git status   # double-check NO .sqlite, .env, or real Groww .xlsx files are listed!
-git commit -m "Initial TradeLedger with Android & iOS support"
+git commit -m "Initial Trade Lens with Android & iOS support"
 git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/tradeledger.git
+git remote add origin https://github.com/YOUR-USERNAME/Trade Lens.git
 git push -u origin main
 ```
 
-### Step 2: Download `TradeLedger.ipa` from GitHub Actions
+### Step 2: Download `TradeLens.ipa` from GitHub Actions
 1. Open your repo on GitHub → click the **Actions** tab.
-2. Click the **`Build iOS IPA (TradeLedger)`** workflow run (it starts automatically on push to `main`, or tap **Run workflow**).
+2. Click the **`Build iOS IPA (Trade Lens)`** workflow run (it starts automatically on push to `main`, or tap **Run workflow**).
 3. Wait ~4–6 minutes for the **`macos-latest`** runner to finish.
-4. Scroll to **Artifacts** → download **`TradeLedger-iOS-IPA`** → unzip to get **`TradeLedger.ipa`**.
+4. Scroll to **Artifacts** → download **`TradeLens-iOS-IPA`** → unzip to get **`TradeLens.ipa`**.
 
-### Step 3: Install `TradeLedger.ipa` on Your iPhone (From Windows!)
+### Step 3: Install `TradeLens.ipa` on Your iPhone (From Windows!)
 1. Download **Sideloadly** (https://sideloadly.io/) on this Windows PC (also install iTunes / iCloud from Apple's website if requested — not the Microsoft Store versions).
 2. Connect your iPhone via USB → tap **Trust This Computer**.
-3. Drag **`TradeLedger.ipa`** into Sideloadly → enter your free Apple ID → click **Start**.
+3. Drag **`TradeLens.ipa`** into Sideloadly → enter your free Apple ID → click **Start**.
 4. On your iPhone:
    - Go to **Settings → General → VPN & Device Management** → tap your Apple ID → **Trust**.
    - Enable **Settings → Privacy & Security → Developer Mode** (if prompted, restart iPhone).
-5. Open **TradeLedger** → tap **Create Account** (stored inside your iPhone!) → import your Groww `.xlsx` reports from iPhone **Files**!
+5. Open **Trade Lens** → tap **Create Account** (stored inside your iPhone!) → import your Groww `.xlsx` reports from iPhone **Files**!
 
 *(Note: Free Apple ID sideloaded apps expire after 7 days — just reconnect to Sideloadly to refresh. With a paid Apple Developer account at \$99/year, installs last 1 year and support TestFlight.)*
 

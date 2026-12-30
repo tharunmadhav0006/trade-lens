@@ -22,7 +22,7 @@ export async function buildXlsxBuffer(
   metadata?: string[]
 ): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'TradeLedger';
+  wb.creator = 'Trade Lens';
   const ws = wb.addWorksheet(sheetName.slice(0, 31));
   if (metadata && metadata.length > 0) {
     for (const line of metadata) {
@@ -65,7 +65,7 @@ export function exportUserBackupJson(db: DB, userId: string) {
     tables[t] = db.prepare(`SELECT * FROM ${t} WHERE user_id = ?`).all(userId) as Array<Record<string, unknown>>;
   }
   return {
-    app: 'TradeLedger',
+    app: 'Trade Lens',
     schemaVersion: 1,
     exportedAt: nowIso(),
     tables,
@@ -73,8 +73,8 @@ export function exportUserBackupJson(db: DB, userId: string) {
 }
 
 export function restoreUserBackupJson(db: DB, userId: string, payload: any) {
-  if (!payload || payload.app !== 'TradeLedger' || !payload.tables || typeof payload.tables !== 'object') {
-    throw new Error('Invalid TradeLedger backup file.');
+  if (!payload || (payload.app !== 'Trade Lens' && payload.app !== 'TradeLedger') || !payload.tables || typeof payload.tables !== 'object') {
+    throw new Error('Invalid Trade Lens backup file.');
   }
 
   withTransaction(db, () => {

@@ -1,4 +1,4 @@
-# TradeLedger — Financial Calculations Specification
+# Trade Lens — Financial Calculations Specification
 
 ## 1. Arithmetic Precision Rules
 - All financial calculations use **`decimal.js`** with precision `28` and `ROUND_HALF_UP`.
@@ -33,7 +33,7 @@ A FIFO queue holds open lots (`{ side, remainingQty, price, executionId, execute
 - **Expired Options / Futures Settlement**: Represented as synthetic closing executions flagged `is_settlement = 1` (e.g. expired worthless option closed at `0.00`, or futures settlement at final settlement price).
 
 ## 4. What Counts as a "Trade" for Win Rate
-TradeLedger clearly defines a **completed trade lot** as one matched entry→exit lot in `matched_trade_lots` (after subtracting allocated/exact charges for net classification, configurable in Settings between **Net P&L** and **Gross P&L**; default is **Net P&L** so traders see true profitability after charges).
+Trade Lens clearly defines a **completed trade lot** as one matched entry→exit lot in `matched_trade_lots` (after subtracting allocated/exact charges for net classification, configurable in Settings between **Net P&L** and **Gross P&L**; default is **Net P&L** so traders see true profitability after charges).
 - **Winning trade**: `pnl > breakevenThreshold` (default `0.00`)
 - **Losing trade**: `pnl < -breakevenThreshold`
 - **Breakeven trade**: `|pnl| <= breakevenThreshold`

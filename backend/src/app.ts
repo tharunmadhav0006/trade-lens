@@ -45,7 +45,7 @@ export function createApp(db: DB) {
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
-      app: 'TradeLedger',
+      app: 'Trade Lens',
       timezone: config.timezone,
       currency: config.defaultCurrency,
       growwAdapterStatus: 'unverified_awaiting_real_samples',

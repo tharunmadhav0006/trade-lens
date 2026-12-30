@@ -1,4 +1,4 @@
-# TradeLedger — Testing Plan
+# Trade Lens — Testing Plan
 
 ## 1. Test Pyramid
 - **Unit Tests (`backend/tests/calculations.test.ts`)**: Pure deterministic tests of the `decimal.js` financial engine, FIFO matcher, contract isolation, charges allocation, capital equity, streaks, drawdown, and risk breaches.

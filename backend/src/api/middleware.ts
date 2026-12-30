@@ -78,7 +78,7 @@ export function errorHandler(err: any, _req: Request, res: Response, _next: Next
       details: err.issues,
     });
   }
-  console.error('[TradeLedger Error]', err);
+  console.error('[Trade Lens Error]', err);
   return res.status(500).json({
     error: 'Internal server error',
     code: 'INTERNAL_ERROR',

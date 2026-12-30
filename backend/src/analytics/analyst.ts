@@ -19,7 +19,7 @@ export function answerAnalystQuestion(db: DB, userId: string, question: string):
   const today = todayIst();
   const thisMonth = today.slice(0, 7);
   const disclaimer =
-    'Computed deterministically from your stored TradeLedger database. External AI services are disabled by default — no private financial data left this machine.';
+    'Computed deterministically from your stored Trade Lens database. External AI services are disabled by default — no private financial data left this machine.';
 
   const dailies = db
     .prepare('SELECT * FROM daily_performance WHERE user_id = ? ORDER BY trade_date ASC')

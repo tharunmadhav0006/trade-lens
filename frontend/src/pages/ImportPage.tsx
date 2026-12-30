@@ -9,7 +9,7 @@ import { useApp } from '@/contexts/AppContext';
 import { Card, CardHeader, Button, Badge, Select } from '@/components/ui/Primitives';
 import { formatTimestampIST } from '@/utils/format';
 
-// Shared module-level slot so files opened from Groww ("Open with / Share to TradeLedger") jump straight here
+// Shared module-level slot so files opened from Groww ("Open with / Share to Trade Lens") jump straight here
 let pendingSharedFile: File | null = null;
 const listeners = new Set<(f: File) => void>();
 

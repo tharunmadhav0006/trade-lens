@@ -1,4 +1,4 @@
-# TradeLedger — Database Design
+# Trade Lens — Database Design
 
 ## 1. Design Principles
 - Normalised relational schema compatible with SQLite (local dev) and PostgreSQL (production).

@@ -36,10 +36,10 @@ export function ReportsPage() {
           <Card key={item.key}>
             <CardHeader title={item.title} subtitle={item.desc} />
             <div className="flex flex-wrap gap-2 p-4">
-              <Button variant="secondary" size="sm" onClick={() => downloadExport(exportUrl(item.key, 'csv'), `tradeledger_${item.key}.csv`)}>
+              <Button variant="secondary" size="sm" onClick={() => downloadExport(exportUrl(item.key, 'csv'), `tradelens_${item.key}.csv`)}>
                 <Download className="h-3.5 w-3.5" /> Export CSV
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => downloadExport(exportUrl(item.key, 'xlsx'), `tradeledger_${item.key}.xlsx`)}>
+              <Button variant="secondary" size="sm" onClick={() => downloadExport(exportUrl(item.key, 'xlsx'), `tradelens_${item.key}.xlsx`)}>
                 <Download className="h-3.5 w-3.5" /> Export Excel (XLSX)
               </Button>
             </div>

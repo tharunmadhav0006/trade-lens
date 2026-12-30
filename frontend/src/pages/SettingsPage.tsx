@@ -105,7 +105,7 @@ export function SettingsPage() {
       <Card className="rounded-xl">
         <CardHeader title="Backup & Restore" subtitle="Save or restore a copy of your trades anytime." />
         <div className="flex flex-wrap gap-2 p-4">
-          <Button variant="secondary" size="sm" onClick={() => downloadExport('/settings/backup', 'tradeledger_backup.json')}>
+          <Button variant="secondary" size="sm" onClick={() => downloadExport('/settings/backup', 'tradelens_backup.json')}>
             <Download className="h-3.5 w-3.5" /> Save Backup
           </Button>
           <input ref={restoreRef} type="file" accept=".json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleRestore(f); e.target.value = ''; }} />

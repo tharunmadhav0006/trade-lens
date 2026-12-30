@@ -38,7 +38,7 @@ export function PositionsPage() {
       <div className="flex items-start gap-2 rounded-lg border border-line bg-surface px-4 py-3 text-xs text-ink-secondary">
         <Info className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
         <span>
-          TradeLedger v1 does not use live paid market data APIs. Enter the latest available market price manually to compute unrealised P&amp;L. Missing prices are shown honestly as <strong>Unavailable</strong>.
+          Trade Lens v1 does not use live paid market data APIs. Enter the latest available market price manually to compute unrealised P&amp;L. Missing prices are shown honestly as <strong>Unavailable</strong>.
         </span>
       </div>
 

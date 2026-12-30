@@ -1,4 +1,4 @@
-name: Build iOS IPA (TradeLens)
+name: Build iOS IPA (Trade Lens)
 
 on:
   workflow_dispatch:

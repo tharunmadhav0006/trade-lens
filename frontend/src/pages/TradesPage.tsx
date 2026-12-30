@@ -87,7 +87,7 @@ export function TradesPage() {
               variant="secondary"
               size="sm"
               className="shrink-0"
-              onClick={() => downloadExport(`/exports/trades${dateQ}&format=csv`, 'tradeledger_trades.csv')}
+              onClick={() => downloadExport(`/exports/trades${dateQ}&format=csv`, 'tradelens_trades.csv')}
               title="Export CSV"
               aria-label="Export CSV"
             >

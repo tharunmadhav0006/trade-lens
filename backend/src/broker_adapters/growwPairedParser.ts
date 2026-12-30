@@ -301,7 +301,7 @@ export async function tryParseGrowwPairedPnlXlsx(filePath: string): Promise<Grow
     `Verified Groww ${kind === 'groww_fno_pnl_xlsx' ? 'F&O' : 'Stocks'} P&L Statement detected — ${trades.length} paired round-trip trade(s) and exact summary charges (₹${toFixed2(reportedTotalCharges)}) extracted automatically.`,
   ];
   if (kind === 'groww_stocks_pnl_xlsx') {
-    warnings.push('Note: This is a Stocks (Equity) P&L statement. TradeLedger will import it accurately under segment EQ and include exact charges.');
+    warnings.push('Note: This is a Stocks (Equity) P&L statement. Trade Lens will import it accurately under segment EQ and include exact charges.');
   }
   warnings.push('Groww reports charges at the statement summary level (not per-trade); total charges are preserved verbatim and proportionally allocated to trade lots (labeled ALLOCATED).');
 

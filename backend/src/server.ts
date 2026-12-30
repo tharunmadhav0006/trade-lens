@@ -7,7 +7,7 @@ const db = initDb(config.databasePath);
 const app = createApp(db);
 
 app.listen(config.port, config.host, () => {
-  console.log(`TradeLedger API running on http://${config.host}:${config.port}`);
+  console.log(`Trade Lens API running on http://${config.host}:${config.port}`);
   console.log(`Database: ${config.databasePath}`);
 });
 

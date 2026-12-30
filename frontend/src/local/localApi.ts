@@ -68,7 +68,7 @@ export async function handleLocalApiRequest<T = any>(rawPath: string, options: R
 
   // ---------- HEALTH ----------
   if (pathname === '/health') {
-    return { status: 'ok', app: 'TradeLedger (On-Device)', storage: 'phone_indexeddb' } as T;
+    return { status: 'ok', app: 'Trade Lens (On-Device)', storage: 'phone_indexeddb' } as T;
   }
 
   // ---------- AUTH ----------
@@ -589,7 +589,7 @@ export async function handleLocalApiRequest<T = any>(rawPath: string, options: R
     return { ok: true } as T;
   }
   if (pathname === '/settings/backup') {
-    return JSON.stringify({ app: 'TradeLedger', schemaVersion: 1, exportedAt: nowIso(), tables: { user_settings: db.user_settings.filter((x) => x.user_id === userId), contracts: db.contracts.filter((x) => x.user_id === userId), import_batches: db.import_batches.filter((x) => x.user_id === userId), trade_executions: db.trade_executions.filter((x) => x.user_id === userId), charges: db.charges.filter((x) => x.user_id === userId), capital_transactions: db.capital_transactions.filter((x) => x.user_id === userId), risk_settings: db.risk_settings.filter((x) => x.user_id === userId) } }, null, 2) as T;
+    return JSON.stringify({ app: 'Trade Lens', schemaVersion: 1, exportedAt: nowIso(), tables: { user_settings: db.user_settings.filter((x) => x.user_id === userId), contracts: db.contracts.filter((x) => x.user_id === userId), import_batches: db.import_batches.filter((x) => x.user_id === userId), trade_executions: db.trade_executions.filter((x) => x.user_id === userId), charges: db.charges.filter((x) => x.user_id === userId), capital_transactions: db.capital_transactions.filter((x) => x.user_id === userId), risk_settings: db.risk_settings.filter((x) => x.user_id === userId) } }, null, 2) as T;
   }
   if (pathname === '/settings/restore' && method === 'POST') {
     const t = body?.tables || {};

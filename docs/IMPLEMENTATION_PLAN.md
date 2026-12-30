@@ -1,4 +1,4 @@
-# TradeLedger — Implementation Plan & Checklist
+# Trade Lens — Implementation Plan & Checklist
 
 ## Development Phases
 

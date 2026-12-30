@@ -1,4 +1,4 @@
-# TradeLedger — System Architecture
+# Trade Lens — System Architecture
 
 ## 1. High-Level Architecture
 

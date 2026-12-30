@@ -178,7 +178,7 @@ export function createFeatureRouter(db: DB) {
 
       let headers: string[] = [];
       let rows: Array<Record<string, unknown>> = [];
-      let title = `tradeledger_${type}`;
+      let title = `tradelens_${type}`;
 
       if (type === 'trades') {
         headers = ['exit_date', 'entry_date', 'trading_symbol', 'instrument', 'option_type', 'direction', 'quantity', 'entry_price', 'exit_price', 'gross_pnl', 'allocated_charges', 'net_pnl', 'charge_accuracy', 'outcome'];
@@ -219,7 +219,7 @@ export function createFeatureRouter(db: DB) {
 
       if (format === 'xlsx') {
         const buf = await buildXlsxBuffer(type, headers, rows, [
-          'TradeLedger Personal Tracking Report — NOT an official broker statement or certified tax document.',
+          'Trade Lens Personal Tracking Report — NOT an official broker statement or certified tax document.',
           `Range: ${range.startDate || 'All'} to ${range.endDate || 'All'} | Timezone: Asia/Kolkata | Matching: FIFO`,
         ]);
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -293,7 +293,7 @@ export function createFeatureRouter(db: DB) {
   router.get('/settings/backup', (req, res) => {
     const payload = exportUserBackupJson(db, req.user!.id);
     res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Content-Disposition', 'attachment; filename="tradeledger_backup.json"');
+    res.setHeader('Content-Disposition', 'attachment; filename="tradelens_backup.json"');
     res.send(JSON.stringify(payload, null, 2));
   });
 

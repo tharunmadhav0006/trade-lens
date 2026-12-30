@@ -1,4 +1,4 @@
-# TradeLedger — UI/UX Design System
+# Trade Lens — UI/UX Design System
 
 ## 1. Visual Direction
 Inspired by the clarity and restraint of **Linear**, **TradingView**, and modern fintech terminals—without copying branding or layouts:

@@ -67,7 +67,7 @@ function AppRoutes() {
   if (authLoading) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-canvas text-sm text-ink-muted">
-        Loading TradeLedger...
+        Loading Trade Lens...
       </div>
     );
   }

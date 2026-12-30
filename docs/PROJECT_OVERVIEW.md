@@ -1,7 +1,7 @@
-# TradeLedger — Project Overview
+# Trade Lens — Project Overview
 
 ## 1. Mission
-**TradeLedger** is a personal financial management and F&O (Futures & Options) trading analytics web application built for Indian retail traders—starting with **Groww** report imports.
+**Trade Lens** is a personal financial management and F&O (Futures & Options) trading analytics web application built for Indian retail traders—starting with **Groww** report imports.
 
 Its single most important goal is answering one honest question:
 
@@ -23,7 +23,7 @@ The initial prompt recommended Python/FastAPI for the backend unless a technical
 - **Node.js `v24.22.1`**, **npm `11.19.1`**, and **Git `2.55.0`** are installed and working.
 - **Python** is not installed (only a blocked Windows Store stub exists), and **Docker** is not installed.
 
-To deliver a real, runnable, end-to-end tested application immediately without blocking on external installations, TradeLedger uses:
+To deliver a real, runnable, end-to-end tested application immediately without blocking on external installations, Trade Lens uses:
 
 | Layer | Technology | Rationale |
 |---|---|---|

@@ -13,7 +13,7 @@ export function isNativeApp(): boolean {
   }
 }
 
-// TradeLedger now runs strictly on-device using private Phone / Browser storage (100% offline).
+// Trade Lens now runs strictly on-device using private Phone / Browser storage (100% offline).
 export function getStorageMode(): StorageMode {
   return 'local';
 }

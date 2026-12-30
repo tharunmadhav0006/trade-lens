@@ -1,7 +1,7 @@
-# TradeLedger — Import Specification
+# Trade Lens — Import Specification
 
 ## 1. Current Groww Compatibility Status
-> **IMPORTANT**: Real Groww report exports have **not yet been supplied**. TradeLedger does **not** guess or hardcode Groww's exact column headers, PDF layouts, or sheet names. All built-in parsers run through a generic adapter framework plus a `GrowwAdapter` interface stub explicitly marked **Unverified**.
+> **IMPORTANT**: Real Groww report exports have **not yet been supplied**. Trade Lens does **not** guess or hardcode Groww's exact column headers, PDF layouts, or sheet names. All built-in parsers run through a generic adapter framework plus a `GrowwAdapter` interface stub explicitly marked **Unverified**.
 
 ## 2. Supported File Formats
 - **CSV** (`.csv`): UTF-8 / UTF-8 BOM, comma/semicolon/tab delimited, quoted fields, skips empty preamble rows.
@@ -23,7 +23,7 @@
 3. Compute SHA-256 hash and save to private `backend/data/uploads/` using UUID filename.
 4. Detect report type using heuristic header keyword scoring (user can override).
 5. Extract raw rows & headers (CSV/XLSX/PDF).
-6. Match columns to TradeLedger canonical fields via saved `column_mappings`, adapter suggestions, or fuzzy aliases.
+6. Match columns to Trade Lens canonical fields via saved `column_mappings`, adapter suggestions, or fuzzy aliases.
 7. Return **Preview Payload**: detected headers, sample rows, suggested mappings, report type, duplicate-file warning, row-level validation preview.
 8. Allow user to manually edit any column mapping & save mapping for reuse.
 9. Normalise dates (ISO, `DD-MM-YYYY`, `DD/MM/YYYY`, `DD MMM YYYY`, Excel serial dates → IST `YYYY-MM-DD`), numbers (strip `₹`, `,`, spaces, handle `(1,250.00)` negatives), and contract symbols (`NIFTY 26DEC26 24500 CE`, etc.).
