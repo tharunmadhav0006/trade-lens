@@ -174,11 +174,12 @@ function AppRoutes({ splashActive }: { splashActive: boolean }) {
     return <AuthPage />;
   }
 
-  // Right after entering Name + Email (first time, before a PIN is configured), go straight to Set PIN & Biometric page!
-  if (!splashActive && !lockCfg.enabled && !lockCfg.promptDismissed) {
+  // Render PIN Setup directly underneath the splitting splash so Dashboard NEVER flashes first
+  if (!lockCfg.enabled && !lockCfg.promptDismissed) {
     return (
       <LockScreen
         mode="setup"
+        ready={!splashActive}
         userName={user.displayName}
         onSetupComplete={(pinHash, enableBio) => {
           const next = { enabled: true, pinHash, biometricEnabled: enableBio, promptDismissed: true };
@@ -191,34 +192,35 @@ function AppRoutes({ splashActive }: { splashActive: boolean }) {
     );
   }
 
-  return (
-    <>
-      <AppShell>
-        <NavigationBackBridge />
-        <SharedFileBridge />
-        <Routes>
-          <Route path="/" element={<OverviewPage />} />
-          <Route path="/import" element={<ImportPage />} />
-          <Route path="/trades" element={<TradesPage />} />
-          <Route path="/pnl" element={<PnlPage />} />
-          <Route path="/calendar" element={<CalendarPage />} />
-          <Route path="/charges" element={<ChargesPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </AppShell>
+  // Render Lock Screen directly underneath the splitting splash (Dashboard stays unmounted until unlocked!)
+  if (isLocked && lockCfg.enabled) {
+    return (
+      <LockScreen
+        mode="unlock"
+        ready={!splashActive}
+        userName={user.displayName}
+        storedPinHash={lockCfg.pinHash}
+        biometricEnabled={lockCfg.biometricEnabled}
+        onUnlock={() => setIsLocked(false)}
+      />
+    );
+  }
 
-      {/* Active App Lock Screen (shows after splash completes) */}
-      {!splashActive && isLocked && lockCfg.enabled && (
-        <LockScreen
-          mode="unlock"
-          userName={user.displayName}
-          storedPinHash={lockCfg.pinHash}
-          biometricEnabled={lockCfg.biometricEnabled}
-          onUnlock={() => setIsLocked(false)}
-        />
-      )}
-    </>
+  return (
+    <AppShell>
+      <NavigationBackBridge />
+      <SharedFileBridge />
+      <Routes>
+        <Route path="/" element={<OverviewPage />} />
+        <Route path="/import" element={<ImportPage />} />
+        <Route path="/trades" element={<TradesPage />} />
+        <Route path="/pnl" element={<PnlPage />} />
+        <Route path="/calendar" element={<CalendarPage />} />
+        <Route path="/charges" element={<ChargesPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AppShell>
   );
 }
 

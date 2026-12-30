@@ -9,6 +9,8 @@ import {
 
 interface LockScreenProps {
   mode: 'unlock' | 'setup';
+  /** Delay auto-triggering native biometric prompt until splash finishes splitting */
+  ready?: boolean;
   storedPinHash?: string | null;
   biometricEnabled?: boolean;
   onUnlock?: () => void;
@@ -21,6 +23,7 @@ const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 export function LockScreen({
   mode,
+  ready = true,
   storedPinHash = null,
   biometricEnabled = false,
   onUnlock,
@@ -48,15 +51,15 @@ export function LockScreen({
     }
   }, [mode, biometricEnabled, onUnlock]);
 
-  // Auto-open native Fingerprint / Face prompt when unlocking
+  // Auto-open native Fingerprint / Face prompt ONLY once splash animation finishes
   useEffect(() => {
-    if (mode === 'unlock' && biometricEnabled) {
+    if (ready && mode === 'unlock' && biometricEnabled) {
       const t = window.setTimeout(() => {
         triggerBio();
-      }, 280);
+      }, 120);
       return () => window.clearTimeout(t);
     }
-  }, [mode, biometricEnabled, triggerBio]);
+  }, [ready, mode, biometricEnabled, triggerBio]);
 
   const showError = (msg: string) => {
     setError(msg);
